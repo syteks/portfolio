@@ -1,13 +1,14 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { profile } from '@/data/profile';
+import { useContent } from '@/composables/useContent';
 import { navItems } from '@/data/navigation';
 import CommandLine from '@components/ui/CommandLine.vue';
 import SocialLinks from '@components/ui/SocialLinks.vue';
 import Mail from '@components/core/svgs/Mail.vue';
 
 const { t } = useI18n({ useScope: 'global' });
+const { profile } = useContent();
 const year = computed(() => new Date().getFullYear());
 </script>
 

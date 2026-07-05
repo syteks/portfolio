@@ -1,12 +1,13 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { profile } from '@/data/profile';
+import { useContent } from '@/composables/useContent';
 import { getIcon } from '@/data/icons';
 import { useSequentialHighlight } from '@/composables/useSequentialHighlight';
 import Section from '@components/ui/Section.vue';
 
 const { t, tm, rt } = useI18n({ useScope: 'global' });
+const { profile } = useContent();
 
 const pad = (n) => String(n + 1).padStart(2, '0');
 

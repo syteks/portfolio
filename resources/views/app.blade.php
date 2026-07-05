@@ -12,6 +12,9 @@
         @vite('resources/css/app.css')
     </head>
     <body id="app">
+        <script>
+            window.__PORTFOLIO_CONTENT__ = @json($content);
+        </script>
         @vite('resources/js/app.js')
     </body>
 </html>

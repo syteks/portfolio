@@ -12,14 +12,40 @@ services:
     container_name: portfolio-app
     restart: unless-stopped
     working_dir: /var/www
-    # No volume mounts in production
-    env_file:
-      - .env
+    # Laravel reads .env from the bind-mounted source below. We deliberately do NOT
+    # use `env_file: .env` here: that bakes the values into the container's OS env at
+    # creation time, which then shadows live .env edits until a full recreate.
     volumes:
       - ./:/var/www
       - ./.env:/var/www/.env
     ports:
       - "9000:9000" # optional: expose PHP-FPM if needed
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  db:
+    image: mysql:8
+    container_name: portfolio-db
+    restart: unless-stopped
+    # Same engine as prod (Cloud SQL for MySQL) — dev/prod parity.
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${DB_DATABASE:-portfolio}
+      MYSQL_USER: ${DB_USERNAME:-portfolio}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db-data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - app-network
 
@@ -60,3 +86,6 @@ services:
 networks:
   app-network:
     driver: bridge
+
+volumes:
+  db-data:

@@ -154,7 +154,7 @@ $rules = [
     ],
 ];
 
-return (new Config())
+return (new Config)
     ->setFinder($finder)
     ->setRules($rules)
     ->setRiskyAllowed(true)

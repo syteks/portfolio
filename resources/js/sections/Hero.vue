@@ -1,19 +1,24 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { profile } from '@/data/profile';
+import { useContent } from '@/composables/useContent';
 import { yearsSince } from '@/utils/dates';
 import { useTypewriter } from '@/composables/useTypewriter';
 import TerminalWindow from '@components/ui/TerminalWindow.vue';
 import CommandLine from '@components/ui/CommandLine.vue';
 import BlinkingCursor from '@components/ui/BlinkingCursor.vue';
 import SocialLinks from '@components/ui/SocialLinks.vue';
+import AvatarCarousel from '@components/ui/AvatarCarousel.vue';
 
 const { t, tm, rt } = useI18n({ useScope: 'global' });
+const { profile } = useContent();
 
 const roles = computed(() => tm('hero.roles').map(rt));
 const { text: typedRole } = useTypewriter(() => roles.value);
 const years = yearsSince(profile.experienceSince);
+
+// Uploaded photos rotate; fall back to the single legacy avatar path.
+const avatars = computed(() => (profile.avatars?.length ? profile.avatars : [profile.avatar]));
 </script>
 
 <template>
@@ -27,12 +32,10 @@ const years = yearsSince(profile.experienceSince);
           <!-- Avatar -->
           <div class="mx-auto md:mx-0">
             <div class="rounded-2xl border border-emerald-400/40 p-1.5 shadow-lg shadow-emerald-500/10">
-              <img
-                :src="profile.avatar"
+              <AvatarCarousel
+                :images="avatars"
+                :interval="profile.avatarInterval || 5"
                 :alt="profile.name"
-                width="315"
-                height="560"
-                class="h-auto w-40 rounded-xl object-contain sm:w-44"
               />
             </div>
           </div>

@@ -57,14 +57,23 @@ export const formatDuration = (start, end, locale = 'en') => {
 };
 
 /**
- * Whole years elapsed since a given year (used for the "years of experience" stat).
+ * Whole years elapsed since January 1st of a given year (used for the "years of
+ * experience" stat). Counts completed years on the calendar, so a start of 2019
+ * yields 7 in mid-2026 — not 8 (the previous 365-day-average rounding rounded up).
  *
  * @param {number} sinceYear
  * @return {number}
  */
 export const yearsSince = (sinceYear) => {
+  const now = new Date();
   const start = new Date(sinceYear, 0, 1);
-  const diffMs = Date.now() - start.getTime();
+  let years = now.getFullYear() - start.getFullYear();
 
-  return Math.round(diffMs / (1000 * 3600 * 24 * 365));
+  const anniversaryPassed =
+    now.getMonth() > start.getMonth() ||
+    (now.getMonth() === start.getMonth() && now.getDate() >= start.getDate());
+
+  if (!anniversaryPassed) years--;
+
+  return Math.max(0, years);
 };

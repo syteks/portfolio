@@ -1,13 +1,13 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { profile } from '@/data/profile';
-import { education } from '@/data/education';
+import { useContent } from '@/composables/useContent';
 import Section from '@components/ui/Section.vue';
 import TerminalWindow from '@components/ui/TerminalWindow.vue';
 import PathHeading from '@components/ui/PathHeading.vue';
 
 const { t } = useI18n({ useScope: 'global' });
+const { profile, education } = useContent();
 
 // neofetch-style key/value rows for the whoami card. `label` is translated; the
 // values are language-neutral identifiers.

@@ -1,13 +1,14 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { skillCategories } from '@/data/skills';
+import { useContent } from '@/composables/useContent';
 import { getAccent } from '@/utils/accents';
 import { useLanguageRotator, declarationStyles } from '@/composables/useLanguageRotator';
 import Section from '@components/ui/Section.vue';
 import SkillCard from '@components/ui/SkillCard.vue';
 
 const { t } = useI18n({ useScope: 'global' });
+const { skillCategories } = useContent();
 
 const { styleIndex } = useLanguageRotator();
 const style = computed(() => declarationStyles[styleIndex.value]);

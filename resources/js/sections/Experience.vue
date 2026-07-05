@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { experiences } from '@/data/experience';
+import { useContent } from '@/composables/useContent';
 import { getAccent } from '@/utils/accents';
 import Section from '@components/ui/Section.vue';
 import TimelineItem from '@components/ui/TimelineItem.vue';
@@ -10,8 +10,9 @@ import PathHeading from '@components/ui/PathHeading.vue';
 import Link from '@components/core/svgs/Link.vue';
 
 const { t, tm, rt } = useI18n({ useScope: 'global' });
+const { experiences } = useContent();
 
-const selected = ref(experiences[0]);
+const selected = ref(experiences[0] ?? null);
 
 const select = (experience) => {
   selected.value = experience;
@@ -19,6 +20,7 @@ const select = (experience) => {
 
 // Merge each role's structural data (dates) with its translated prose.
 const roles = computed(() => {
+  if (!selected.value) return [];
   const localized = tm(`experience.companies.${selected.value.id}.roles`);
   return selected.value.roles.map((role, index) => {
     const text = localized[index] ?? {};
@@ -42,7 +44,7 @@ const roles = computed(() => {
         type="button"
         class="rounded-lg border px-4 py-2 font-mono text-sm transition-all duration-300"
         :class="
-          selected.company === experience.company
+          selected?.company === experience.company
             ? 'border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a] shadow-lg shadow-[#9ece6a]/10'
             : 'border-white/10 text-[#565f89] hover:-translate-y-0.5 hover:border-white/30 hover:text-[#c0caf5] active:border-white/30 active:text-[#c0caf5]'
         "
@@ -53,7 +55,7 @@ const roles = computed(() => {
     </div>
 
     <transition name="panel" mode="out-in">
-      <div :key="selected.company">
+      <div v-if="selected" :key="selected.company">
         <!-- Company header -->
         <a
           :href="selected.link"

@@ -1,6 +1,6 @@
 <script setup>
 import { ref, reactive, onMounted, onBeforeUnmount, computed } from 'vue';
-import { profile } from '@/data/profile';
+import { useContent } from '@/composables/useContent';
 import { prefersReducedMotion } from '@/utils/media';
 import TrafficLights from '@components/ui/TrafficLights.vue';
 
@@ -18,6 +18,7 @@ const bootLines = reactive([]);
 const typedCommand = ref('');
 const terminalReady = ref(false);
 
+const { profile } = useContent();
 const user = profile.handle || 'sergiu';
 const promptHost = 'fedora';
 const command = `nvim ${user}`;

@@ -1,5 +1,6 @@
 <script setup>
-import { socials } from '@/data/socials';
+import { useContent } from '@/composables/useContent';
+import { getSocialIcon } from '@/data/socialIcons';
 
 /**
  * Renders the configured social links.
@@ -9,6 +10,8 @@ const props = defineProps({
   size: { type: Number, default: 20 },
   labelled: { type: Boolean, default: false },
 });
+
+const { socials } = useContent();
 </script>
 
 <template>
@@ -24,7 +27,7 @@ const props = defineProps({
         :class="props.labelled ? 'px-4 py-2.5' : 'p-2.5'"
       >
         <component
-          :is="social.icon"
+          :is="getSocialIcon(social.icon)"
           :width="`${props.size}px`"
           :height="`${props.size}px`"
         />

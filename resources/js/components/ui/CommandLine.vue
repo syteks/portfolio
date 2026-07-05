@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { profile } from '@/data/profile';
+import { useContent } from '@/composables/useContent';
 import BlinkingCursor from '@components/ui/BlinkingCursor.vue';
 
 /**
@@ -13,6 +13,7 @@ const props = defineProps({
   showCursor: { type: Boolean, default: false },
 });
 
+const { profile } = useContent();
 const resolvedPath = computed(() => props.path ?? `~/${profile.handle}`);
 </script>
 

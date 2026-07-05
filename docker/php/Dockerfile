@@ -44,11 +44,15 @@ RUN git config --system --add safe.directory /var/www
 # This is the primary COPY command, setting appropriate permissions for www-data.
 COPY --chown=www-data:www-data . /var/www
 
-# Change current user to www-data for running application commands
-USER www-data
+# Entrypoint fixes ownership of the runtime-writable paths at container start, so
+# the bind-mounted storage/ and bootstrap/cache/ are writable regardless of the
+# host UID. The php-fpm master starts as root and drops workers to www-data (its
+# pool default), so no manual chmod / UID-matching build is required.
+COPY docker/php/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
 
 # Expose port 9000 for PHP-FPM communication
 EXPOSE 9000
 
-# Start php-fpm server when the container runs
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["php-fpm"]
