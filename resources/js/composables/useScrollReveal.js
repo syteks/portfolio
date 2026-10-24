@@ -1,18 +1,52 @@
 /**
- * `v-reveal` directive: animates an element in the first time it scrolls into
- * view (opacity + rise + de-blur — a "rendering/compiling" feel), then stops
- * observing it.
+ * `v-reveal` directive: animates an element in as it scrolls into view
+ * (opacity + rise + a slight scale, with a slow expo-out settle) and back out once
+ * it has fully left the viewport, so the effect replays in both directions.
  *
  * Design notes:
- * - Only opacity/transform/filter are used for the hidden state; clip-path was
+ * - Only opacity/transform are used for the hidden state (GPU-composited, no
+ *   blur filter, which is costly on many elements); clip-path was
  *   removed because it skews IntersectionObserver's ratio and breaks reveals.
- * - Fail-safe: a timer reveals the element even if the observer never fires, so
- *   content can never get stuck invisible.
- * - prefers-reduced-motion / no IO support: element is left fully visible.
+ * - Elements that leave through the top hide upwards (`reveal-above`), so when
+ *   scrolling back up they settle down into place instead of rising.
+ * - Hysteresis: an element reveals once `threshold` of it is visible but only
+ *   hides when it is completely out of view, so it never flickers at the edge.
+ * - The stagger delay only applies on the way in; exits are immediate.
+ * - prefers-reduced-motion: a plain opacity fade. No IO support: left visible.
  *
  * Usage: <div v-reveal> or <div v-reveal="{ delay: '120ms', threshold: 0.1 }">
  */
 import { prefersReducedMotion } from '@/utils/media';
+
+const DEFAULT_THRESHOLD = 0.08;
+
+// One shared observer per threshold value instead of one per element.
+const observers = new Map();
+
+const handleEntry = (entry) => {
+  const el = entry.target;
+  const threshold = el._revealThreshold;
+
+  if (entry.isIntersecting && entry.intersectionRatio >= threshold) {
+    el.classList.remove('reveal-above');
+    el.classList.add('reveal-visible');
+  } else if (!entry.isIntersecting) {
+    const leftThroughTop = entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0);
+    el.classList.toggle('reveal-above', leftThroughTop);
+    el.classList.remove('reveal-visible');
+  }
+};
+
+const getObserver = (threshold) => {
+  if (!observers.has(threshold)) {
+    observers.set(threshold, new IntersectionObserver(
+      (entries) => entries.forEach(handleEntry),
+      { threshold: [0, threshold], rootMargin: '0px 0px -8% 0px' },
+    ));
+  }
+
+  return observers.get(threshold);
+};
 
 export const vReveal = {
   mounted(el, binding) {
@@ -20,39 +54,20 @@ export const vReveal = {
       return; // leave content visible as-is
     }
 
-    const reduce = prefersReducedMotion();
     const { delay, threshold } = binding.value ?? {};
     if (delay) el.style.setProperty('--reveal-delay', delay);
-    // Reduced-motion users still get a plain opacity fade (no rise/blur, which
+    // Reduced-motion users still get a plain opacity fade (no rise/scale, which
     // is what they're actually asking to avoid); everyone else gets the full
     // "compile" effect.
-    el.classList.add(reduce ? 'reveal-soft' : 'reveal');
+    el.classList.add(prefersReducedMotion() ? 'reveal-soft' : 'reveal');
 
-    let done = false;
-    const reveal = () => {
-      if (done) return;
-      done = true;
-      el.classList.add('reveal-visible');
-      observer.disconnect();
-      clearTimeout(failSafe);
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => entry.isIntersecting && reveal()),
-      { threshold: threshold ?? 0.08, rootMargin: '0px 0px -8% 0px' },
-    );
-    observer.observe(el);
-
-    // If the observer never fires (unusual scroll setups), reveal anyway.
-    const failSafe = setTimeout(reveal, 1400);
-
-    el._revealCleanup = () => {
-      observer.disconnect();
-      clearTimeout(failSafe);
-    };
+    el._revealThreshold = threshold ?? DEFAULT_THRESHOLD;
+    getObserver(el._revealThreshold).observe(el);
   },
 
   unmounted(el) {
-    el._revealCleanup?.();
+    if (el._revealThreshold !== undefined) {
+      observers.get(el._revealThreshold)?.unobserve(el);
+    }
   },
 };

@@ -1,5 +1,5 @@
 # Set the base image for subsequent instructions
-FROM php:8.4-fpm
+FROM php:8.5.12-fpm-trixie
 
 # Align the container's www-data user with the host user so that bind-mounted
 # files (./:/var/www) are writable without a UID/GID mismatch.
@@ -28,7 +28,7 @@ RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Install Composer
 # Copy Composer from its official image, ensuring you have the latest version.
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2.9.2 /usr/bin/composer /usr/bin/composer
 
 # Set working directory inside the container
 WORKDIR /var/www

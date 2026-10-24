@@ -1,5 +1,5 @@
 # Set the base image
-FROM node:22
+FROM node:24.22.1-trixie
 
 # Set working directory
 WORKDIR /var/www

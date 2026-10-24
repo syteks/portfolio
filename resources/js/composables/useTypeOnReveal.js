@@ -13,7 +13,7 @@ import { prefersReducedMotion } from '@/utils/media';
  * the visible text. `isComplete` flips true once the whole string is written.
  *
  * Respects prefers-reduced-motion / missing IntersectionObserver by showing the
- * full text immediately, and has a fail-safe so text can never get stuck blank.
+ * full text immediately.
  *
  * @param {string|import('vue').Ref<string>|(() => string)} source
  * @param {{ speed?: number }} [options]
@@ -24,7 +24,6 @@ export function useTypeOnReveal(source, { speed = 55 } = {}) {
   const isComplete = ref(false);
 
   let typeTimer = null;
-  let failSafe = null;
   let observer = null;
   let revealed = false; // has the element entered the viewport at least once?
 
@@ -55,7 +54,6 @@ export function useTypeOnReveal(source, { speed = 55 } = {}) {
   const reveal = () => {
     if (revealed) return;
     revealed = true;
-    clearTimeout(failSafe);
     observer?.disconnect();
     typeOut();
   };
@@ -71,9 +69,6 @@ export function useTypeOnReveal(source, { speed = 55 } = {}) {
       { threshold: 0.35 },
     );
     observer.observe(target.value);
-
-    // If the observer never fires, type it out anyway.
-    failSafe = setTimeout(reveal, 1600);
   });
 
   // Re-type when the source text changes, but only once already revealed.
@@ -86,7 +81,6 @@ export function useTypeOnReveal(source, { speed = 55 } = {}) {
 
   onBeforeUnmount(() => {
     clearTimeout(typeTimer);
-    clearTimeout(failSafe);
     observer?.disconnect();
   });
 

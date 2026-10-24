@@ -54,7 +54,7 @@ const accents = [
 ];
 const accentFor = (index) => accents[index % accents.length];
 
-const { target, registerItem, isRevealed, isHighlighted } = useSequentialHighlight(
+const { target, registerItem, isHighlighted } = useSequentialHighlight(
   profile.journey.length,
   { stepMs: 650 },
 );
@@ -78,8 +78,8 @@ const { target, registerItem, isRevealed, isHighlighted } = useSequentialHighlig
           v-for="(step, index) in journey"
           :key="step.title"
           :ref="(el) => registerItem(el?.$el ?? el, index)"
-          class="journey-item group relative pl-16"
-          :class="{ 'is-revealed': isRevealed(index) }"
+          v-reveal="{ delay: `${index * 60}ms` }"
+          class="group relative pl-16"
         >
           <!-- node on the spine -->
           <span

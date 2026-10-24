@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useEditor } from '@/composables/useEditor';
 import { useEditorScroll } from '@/composables/useEditorScroll';
+import { useSmoothScroll } from '@/composables/useSmoothScroll';
 import { useCommandPaletteHotkey } from '@/composables/useCommandPaletteHotkey';
 import { useShortcutRotator } from '@/composables/useShortcutRotator';
 import FileTree from '@components/editor/FileTree.vue';
@@ -13,9 +14,11 @@ const { editorState, openPalette } = useEditor();
 const { shortcutLabel } = useShortcutRotator();
 
 const scrollRef = ref(null); // the scrolling content area
+const contentRef = ref(null); // its single content child (for momentum scrolling)
 const isTreeOpen = ref(false); // mobile file-tree drawer
 
 useEditorScroll(scrollRef);
+useSmoothScroll(scrollRef, contentRef);
 useCommandPaletteHotkey();
 </script>
 
@@ -84,7 +87,9 @@ useCommandPaletteHotkey();
 
       <!-- editor area (scrolls) -->
       <main ref="scrollRef" class="relative flex-1 overflow-y-auto scroll-smooth">
-        <slot />
+        <div ref="contentRef">
+          <slot />
+        </div>
       </main>
     </div>
 

@@ -1,5 +1,6 @@
 import { reactive } from 'vue';
 import { editorFiles } from '@/data/editorFiles';
+import { smoothScrollTo } from '@/composables/useSmoothScroll';
 
 /**
  * Shared editor state (module-level singleton) for the nvim theme: which file
@@ -37,7 +38,10 @@ const activeFile = () =>
 /** Mark a file active and smooth-scroll its section into view. */
 const goToFile = (file) => {
   setActiveFile(file.id);
-  document.getElementById(file.section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const section = document.getElementById(file.section);
+  if (!smoothScrollTo(section)) {
+    section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 };
 
 export function useEditor() {

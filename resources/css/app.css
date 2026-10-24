@@ -115,65 +115,80 @@
    a clip-path wipe + a small rise, as if the section is being compiled/painted.
    clip-path & transform are GPU-friendly and don't reflow.
 ---------------------------------------------------------------------------- */
+/* Tuning knobs for the reveal motion. */
+:root {
+  --reveal-distance: 24px;
+  --reveal-scale: 0.985;
+  --reveal-in-duration: 0.9s;
+  --reveal-out-duration: 0.3s;
+  --reveal-ease: cubic-bezier(0.16, 1, 0.3, 1); /* expo-out: fast start, long settle */
+}
+
 .reveal {
   opacity: 0;
-  transform: translateY(14px);
-  filter: blur(6px);
+  transform: translate3d(0, var(--reveal-distance), 0) scale(var(--reveal-scale));
+  /* Quick, quiet exit. */
   transition:
-    opacity 0.55s ease-out,
-    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
-    filter 0.6s ease-out;
-  transition-delay: var(--reveal-delay, 0s);
+    opacity var(--reveal-out-duration) ease-in,
+    transform var(--reveal-out-duration) ease-in;
+}
+
+/* Left through the top of the viewport: hide upwards so it settles back down. */
+.reveal.reveal-above:not(.reveal-visible) {
+  transform: translate3d(0, calc(var(--reveal-distance) * -1), 0) scale(var(--reveal-scale));
 }
 
 .reveal-visible {
   opacity: 1;
   transform: none;
-  filter: none;
+  /* Slow, settling entrance. Stagger only on the way in. */
+  transition:
+    opacity calc(var(--reveal-in-duration) * 0.8) var(--reveal-ease),
+    transform var(--reveal-in-duration) var(--reveal-ease);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+/* Section headings drift slightly slower than the content around them
+   (scroll-driven CSS, so no JS runs while scrolling). Uses `translate`, which
+   stacks with the reveal's `transform` instead of overriding it. Browsers
+   without scroll-driven animations simply skip it. */
+@keyframes heading-parallax {
+  from { translate: 0 -32px; }
+  to { translate: 0 32px; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .heading-parallax {
+      animation: heading-parallax linear both;
+      animation-timeline: view();
+    }
+  }
 }
 
 /* Reduced-motion variant: a calm opacity-only fade (no movement or blur). */
 .reveal-soft {
   opacity: 0;
   transition: opacity 0.6s ease;
-  transition-delay: var(--reveal-delay, 0s);
 }
 
 .reveal-soft.reveal-visible {
   opacity: 1;
+  transition-delay: var(--reveal-delay, 0s);
 }
 
 /* ----------------------------------------------------------------------------
    "My Journey" sequential spotlight (driven by useSequentialHighlight)
-   Items fade in one at a time; the active one is highlighted (glow + scale via
-   utility classes) and the highlight moves down the list, then clears.
+   Each item appears via v-reveal like every other section; the spotlight only
+   highlights the active one (glow + scale via utility classes) and the
+   highlight moves down the list, then clears.
 ---------------------------------------------------------------------------- */
-.journey-item {
-  opacity: 0;
-  transform: translateY(12px);
-  transition:
-    opacity 0.3s ease,
-    transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.journey-item.is-revealed {
-  opacity: 1;
-  transform: none;
-}
-
 .journey-card {
   transition:
     border-color 0.3s ease,
     box-shadow 0.3s ease,
     background-color 0.3s ease,
     transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-/* Reduced-motion: keep the fade + highlight glow, drop the positional slide. */
-@media (prefers-reduced-motion: reduce) {
-  .journey-item {
-    transform: none;
-  }
 }
 
 /* "Compiled" underline that draws in beneath a section command heading. */
@@ -198,10 +213,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  .reveal,
+  .reveal.reveal-above:not(.reveal-visible) {
     opacity: 1;
     transform: none;
-    filter: none;
     transition: none;
   }
   .cmd-sweep {

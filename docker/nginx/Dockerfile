@@ -1,4 +1,4 @@
-FROM nginx:stable-alpine
+FROM nginx:1.30.6-alpine3.24
 
 # Remove default conf
 RUN rm /etc/nginx/conf.d/default.conf

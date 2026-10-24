@@ -1,7 +1,7 @@
 # -----------------------------------------------
 # Stage 1: Build frontend assets with Vite
 # -----------------------------------------------
-FROM node:22-alpine as node_builder
+FROM node:24.22.1-alpine3.24 AS node_builder
 
 WORKDIR /app
 
@@ -14,7 +14,7 @@ RUN npm ci && npm run build
 # -----------------------------------------------
 # Stage 2: Laravel + PHP Extensions + Composer
 # -----------------------------------------------
-FROM php:8.4-fpm
+FROM php:8.5.12-fpm-trixie
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -35,8 +35,12 @@ RUN apt-get update && apt-get install -y \
     docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
+# Use the production PHP configuration (no error output to visitors, no version header)
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && \
+    sed -i "s/^expose_php = On/expose_php = Off/" "$PHP_INI_DIR/php.ini"
+
 # Install Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2.9.2 /usr/bin/composer /usr/bin/composer
 
 # Set working directory
 WORKDIR /var/www
@@ -62,4 +66,4 @@ USER root
 
 EXPOSE 8080
 
-CMD ["/bin/sh", "-c", "envsubst '${PORT},${DOMAIN_NAME}' < /etc/nginx/nginx.conf.template > /etc/nginx/sites-enabled/default && /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf"]
+CMD ["/bin/sh", "-c", "envsubst '${PORT},${DOMAIN_NAME}' < /etc/nginx/nginx.conf.template > /etc/nginx/sites-enabled/default && exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf"]

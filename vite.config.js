@@ -32,9 +32,9 @@ export default defineConfig({
     resolve: {
         alias: {
             vue: 'vue/dist/vue.esm-bundler.js',
-            '@': path.resolve(__dirname, javascriptDefaultDirectory),
-            '@components': path.resolve(__dirname, javascriptDefaultDirectory + '/components'),
-            '@composables': path.resolve(__dirname, javascriptDefaultDirectory + '/composables'),
+            '@': path.resolve(import.meta.dirname, javascriptDefaultDirectory),
+            '@components': path.resolve(import.meta.dirname, javascriptDefaultDirectory + '/components'),
+            '@composables': path.resolve(import.meta.dirname, javascriptDefaultDirectory + '/composables'),
         },
         extensions: ['.js', '.vue', '.json']
     },
