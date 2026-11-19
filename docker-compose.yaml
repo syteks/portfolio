@@ -19,7 +19,7 @@ services:
       - ./:/var/www
       - ./.env:/var/www/.env
     ports:
-      - "9000:9000" # optional: expose PHP-FPM if needed
+      - "127.0.0.1:9000:9000" # optional: expose PHP-FPM if needed
     networks:
       - app-network
 

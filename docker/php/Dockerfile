@@ -8,7 +8,7 @@ ARG GID=1000
 RUN usermod -u ${UID} www-data && groupmod -g ${GID} www-data
 
 # Install dependencies
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y \
     build-essential \
     libpng-dev \
     libonig-dev \
@@ -28,7 +28,7 @@ RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Install Composer
 # Copy Composer from its official image, ensuring you have the latest version.
-COPY --from=composer:2.9.2 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2.11.2 /usr/bin/composer /usr/bin/composer
 
 # Set working directory inside the container
 WORKDIR /var/www

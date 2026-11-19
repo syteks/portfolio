@@ -1,5 +1,12 @@
-# Set the base image
-FROM node:24.22.1-trixie
+# Set the base image. The slim variant is enough for Vite (all native modules are
+# prebuilt); the full one adds hundreds of unused build libraries and their CVEs.
+FROM node:26.13.1-trixie-slim
+
+# Pick up Debian security fixes published after the base image was built
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+
+# Node 26.13.1's bundled npm 11.20.0 has CVEs in its internal deps; 12.2.3 fixes most
+RUN npm install -g npm@12.2.3 --no-audit --no-fund
 
 # Set working directory
 WORKDIR /var/www
