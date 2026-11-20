@@ -1,5 +1,5 @@
 # Set the base image for subsequent instructions
-FROM php:8.5.12-fpm-trixie
+FROM php:8.5.13-fpm-trixie
 
 # Align the container's www-data user with the host user so that bind-mounted
 # files (./:/var/www) are writable without a UID/GID mismatch.

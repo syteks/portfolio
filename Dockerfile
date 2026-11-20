@@ -17,7 +17,7 @@ RUN npm ci && npm run build
 # -----------------------------------------------
 # Stage 2: Laravel + PHP Extensions + Composer
 # -----------------------------------------------
-FROM php:8.5.12-fpm-trixie
+FROM php:8.5.13-fpm-trixie
 
 # NGINX comes from the official nginx.org "mainline" repository (the newest nginx
 # releases, which nginx recommends for general use) rather than Debian's own package:
