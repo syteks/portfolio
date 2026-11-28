@@ -97,4 +97,4 @@ USER root
 
 EXPOSE 8080
 
-CMD ["/bin/sh", "-c", "envsubst '${PORT},${DOMAIN_NAME}' < /etc/nginx/nginx.conf.template > /etc/nginx/conf.d/default.conf && exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf"]
+CMD ["/bin/sh", "-c", "envsubst '${PORT},${DOMAIN_NAME}' < /etc/nginx/nginx.conf.template > /etc/nginx/conf.d/default.conf && php artisan config:cache && exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf"]
