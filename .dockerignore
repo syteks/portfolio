@@ -13,3 +13,5 @@ yarn-error.log
 /.vscode
 /public/hot
 /bootstrap/cache/*.php
+/storage/app/album
+/resources/album/dist

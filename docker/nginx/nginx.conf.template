@@ -3,6 +3,7 @@ server {
     server_name ${DOMAIN_NAME:-localhost};
 
     root /var/www/public;
+    client_max_body_size 24m;
     index index.php index.html;
 
     # Serve static assets from Vite's build directory
