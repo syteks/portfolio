@@ -20,11 +20,15 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y \
     libzip-dev \
     libfreetype6-dev \
     libjpeg62-turbo-dev \
+    libwebp-dev \
     libpng-dev && \
+    docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp && \
     docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
 
 # Clear cache
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
+
+RUN printf 'upload_max_filesize = 20M\npost_max_size = 24M\n' > "$PHP_INI_DIR/conf.d/uploads.ini"
 
 # Install Composer
 # Copy Composer from its official image, ensuring you have the latest version.

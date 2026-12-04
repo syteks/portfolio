@@ -33,6 +33,8 @@ services:
     container_name: portfolio-node
     restart: on-failure
     working_dir: /var/www
+    # Portfolio dev server + private album rebuilt on change (served by Laravel, not Vite)
+    command: sh -c "npm run dev:album & exec npm run dev"
     volumes:
       - ./:/var/www
       - /var/www/node_modules

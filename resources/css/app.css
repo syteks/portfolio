@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 
 @config '../../tailwind.config.js';
+@source not '../views/album';
+@source not '../album';
 
 /*
   Tailwind v4 defaults the border color to `currentcolor`. We keep a subtle

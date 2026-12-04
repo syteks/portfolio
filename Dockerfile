@@ -8,7 +8,7 @@ WORKDIR /app
 # Node 26.13.1's bundled npm 11.20.0 has CVEs in its internal deps; 12.2.3 fixes most
 RUN npm install -g npm@12.2.3 --no-audit --no-fund
 
-COPY package*.json vite.config.* postcss.config.js tailwind.config.js ./
+COPY package*.json vite.config.* vite.album.config.js postcss.config.js tailwind.config.js ./
 COPY resources ./resources
 
 RUN npm ci && npm run build
@@ -60,15 +60,18 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y \
     libzip-dev \
     libfreetype6-dev \
     libjpeg62-turbo-dev \
+    libwebp-dev \
     nginx=${NGINX_VERSION}-${NGINX_PKG_RELEASE} \
     supervisor \
     gettext &&  \
+    docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp && \
     docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Use the production PHP configuration (no error output to visitors, no version header)
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && \
-    sed -i "s/^expose_php = On/expose_php = Off/" "$PHP_INI_DIR/php.ini"
+    sed -i "s/^expose_php = On/expose_php = Off/" "$PHP_INI_DIR/php.ini" && \
+    printf 'upload_max_filesize = 20M\npost_max_size = 24M\n' > "$PHP_INI_DIR/conf.d/uploads.ini"
 
 # Install Composer
 COPY --from=composer:2.11.2 /usr/bin/composer /usr/bin/composer
@@ -81,6 +84,7 @@ COPY . .
 
 # Copy built assets
 COPY --from=node_builder /app/public /var/www/public
+COPY --from=node_builder /app/resources/album/dist /var/www/resources/album/dist
 
 # Install Laravel dependencies
 RUN composer install --no-dev --optimize-autoloader

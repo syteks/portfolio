@@ -6,20 +6,23 @@
     },
     "scripts": {
         "dev": "vite",
-        "build": "vite build"
+        "build": "vite build && vite build --config vite.album.config.js",
+        "build:album": "vite build --config vite.album.config.js",
+        "dev:album": "vite build --watch --config vite.album.config.js"
     },
     "devDependencies": {
         "@tailwindcss/postcss": "4.3.5",
         "@vitejs/plugin-vue": "6.0.11",
         "axios": "1.21.1",
         "laravel-vite-plugin": "3.2.1",
-        "postcss": "8.5.33",
+        "postcss": "8.5.34",
         "tailwindcss": "4.3.5",
-        "vite": "8.3.8"
+        "vite": "8.4.0"
     },
     "dependencies": {
-        "lenis": "1.3.27",
-        "vue": "3.5.45",
-        "vue-i18n": "11.4.22"
+        "lenis": "1.3.29",
+        "vue": "3.5.46",
+        "vue-i18n": "11.4.24",
+        "vue-router": "5.5.3"
     }
 }
