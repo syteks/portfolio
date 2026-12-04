@@ -12,6 +12,7 @@ const props = defineProps({
 const canvas = ref(null);
 const src = computed(() => props.photo || (props.card.has_photo ? `${base}/card-photo/${props.card.year}?thumb=1&v=${encodeURIComponent(props.card.updated_at ?? '')}` : ''));
 let img = null, ro;
+const ratio = ref(''); // a finished card keeps its own shape
 
 function paint() {
     const el = canvas.value;
@@ -28,6 +29,7 @@ function paint() {
 
 async function loadPhoto() {
     img = await loadImage(src.value);
+    ratio.value = img ? `${img.naturalWidth} / ${img.naturalHeight}` : '';
     paint();
 }
 
@@ -38,12 +40,13 @@ onMounted(async () => {
     await loadPhoto();
 });
 onBeforeUnmount(() => ro?.disconnect());
-watch(() => [props.card.design, props.card.format, props.card.title, props.card.subtitle, props.card.signature, props.card.year], paint);
+watch(() => [props.card.design, props.card.format, props.card.title, props.card.subtitle, props.card.signature, props.card.year], () => requestAnimationFrame(paint));
 watch(src, loadPhoto);
 </script>
 
 <template>
-    <div :class="['xcard', `xcard--${card.format === 'landscape' ? 'landscape' : 'portrait'}`]">
+    <div :class="['xcard', `xcard--${card.format === 'landscape' ? 'landscape' : 'portrait'}`, { 'xcard--ready': card.design === 'ready' }]"
+         :style="card.design === 'ready' && ratio ? { aspectRatio: ratio } : null">
         <canvas ref="canvas" class="xcard__canvas" role="img" :aria-label="`Christmas card ${card.year}: ${card.title}`"></canvas>
     </div>
 </template>

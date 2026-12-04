@@ -15,7 +15,7 @@ use Carbon\CarbonImmutable;
  */
 final class Cards
 {
-    public const DESIGNS = ['classic', 'snow', 'gold', 'pine', 'velitas'];
+    public const DESIGNS = ['classic', 'snow', 'gold', 'pine', 'velitas', 'ready'];
 
     public const FORMATS = ['portrait', 'landscape'];
 

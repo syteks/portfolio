@@ -880,4 +880,5 @@ body.intro-done .hero__inner > :nth-child(6) { animation-delay: .8s; }
     .card-stage { display: grid; justify-items: center; gap: 1rem; }
     .card-stage .xcard { width: 100%; }
     .card-stage .xcard--portrait { max-width: 24rem; }
+    .card-stage .xcard--ready { max-width: 26rem; }
 }

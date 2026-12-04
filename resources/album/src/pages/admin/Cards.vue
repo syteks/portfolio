@@ -10,7 +10,7 @@ import Icon from '../../components/Icon.vue';
 
 const props = defineProps({ year: Number });
 const router = useRouter();
-const DESIGNS = [['classic', 'Classic'], ['snow', 'Snowy'], ['gold', 'Red & gold'], ['pine', 'Pine'], ['velitas', 'Velitas']];
+const DESIGNS = [['classic', 'Classic'], ['snow', 'Snowy'], ['gold', 'Red & gold'], ['pine', 'Pine'], ['velitas', 'Velitas'], ['ready', 'Finished card']];
 
 const years = ref([]);
 const current = ref(null);
@@ -123,7 +123,7 @@ async function remove() {
         <div v-else class="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
             <form class="ui-card ui-stack" @submit.prevent="save()">
                 <div class="ui-field">
-                    <span class="ui-label">1. A photo of the two of you</span>
+                    <span class="ui-label">{{ form.design === 'ready' ? '1. The finished card (image)' : '1. A photo of the two of you' }}</span>
                     <div class="ui-actions">
                         <label class="ui-btn ui-btn--primary cursor-pointer"><Icon name="camera" :size="18" /> {{ card?.has_photo || localPhoto ? 'Change photo' : 'Choose a photo' }}
                             <input type="file" accept="image/*" class="sr-only" @change="pickPhoto($event.target.files[0]); $event.target.value = ''">
@@ -134,7 +134,7 @@ async function remove() {
 
                 <div class="ui-field">
                     <span class="ui-label">2. Style</span>
-                    <div class="grid grid-cols-3 gap-3 sm:grid-cols-5">
+                    <div class="grid grid-cols-3 gap-3 sm:grid-cols-6">
                         <button v-for="[key, label] in DESIGNS" :key="key" type="button" :aria-pressed="String(form.design === key)"
                                 :class="['grid gap-1.5 rounded-xl border-0 bg-transparent p-1.5 text-xs text-ink transition', form.design === key ? 'bg-blush/60 ring-2 ring-berry/60' : 'hover:bg-[#faf2ec]']"
                                 @click="form.design = key">
@@ -144,7 +144,9 @@ async function remove() {
                     </div>
                 </div>
 
-                <div class="ui-field">
+                <p v-if="form.design === 'ready'" class="m-0 ui-hint">Shown exactly as you upload it: no frame, no text on top, in its own shape.</p>
+
+                <div v-if="form.design !== 'ready'" class="ui-field">
                     <span class="ui-label">Shape</span>
                     <div class="ui-tabs self-start">
                         <button type="button" :class="{ 'is-active': form.format === 'portrait' }" @click="form.format = 'portrait'">Portrait</button>
@@ -152,10 +154,12 @@ async function remove() {
                     </div>
                 </div>
 
+                <template v-if="form.design !== 'ready'">
                 <span class="ui-label">3. The wish</span>
                 <label class="ui-field"><span class="ui-hint">Big text</span><input v-model="form.title" class="ui-input ui-input--hand" maxlength="60" placeholder="Feliz Navidad"></label>
                 <label class="ui-field"><span class="ui-hint">Second line</span><input v-model="form.subtitle" class="ui-input" maxlength="80" :placeholder="defaultsFor(year).subtitle"></label>
                 <label class="ui-field"><span class="ui-hint">From</span><input v-model="form.signature" class="ui-input ui-input--hand" maxlength="80" :placeholder="names"></label>
+                </template>
 
                 <div class="ui-actions justify-between">
                     <button class="ui-btn ui-btn--primary" :disabled="saving">{{ card ? 'Save card' : 'Create the card ♥' }}</button>

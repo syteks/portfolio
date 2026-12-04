@@ -149,6 +149,18 @@ export function drawCard(ctx, w, h, card, photo) {
     ctx.clip();
 
     switch (card.design) {
+        case 'ready': { // a card already designed elsewhere: shown whole, nothing drawn on top
+            ctx.fillStyle = '#fbf4ea';
+            ctx.fillRect(0, 0, w, h);
+            if (photo) {
+                const scale = Math.min(w / photo.naturalWidth, h / photo.naturalHeight);
+                const dw = photo.naturalWidth * scale, dh = photo.naturalHeight * scale;
+                ctx.drawImage(photo, (w - dw) / 2, (h - dh) / 2, dw, dh);
+            } else {
+                photoInto(ctx, null, 0, 0, w, h);
+            }
+            break;
+        }
         case 'snow': {
             photoInto(ctx, photo, 0, 0, w, h);
             const shade = ctx.createLinearGradient(0, 0, 0, h * 0.42);
@@ -253,7 +265,8 @@ export function loadImage(src) {
 export async function renderCard(card, photoSrc, type = 'image/png') {
     await fontsReady();
     const photo = await loadImage(photoSrc);
-    const [w, h] = SIZES[card.format] ?? SIZES.portrait;
+    // A finished card downloads at its own size and shape.
+    const [w, h] = card.design === 'ready' && photo ? [photo.naturalWidth, photo.naturalHeight] : SIZES[card.format] ?? SIZES.portrait;
     const canvas = document.createElement('canvas');
     canvas.width = w;
     canvas.height = h;
