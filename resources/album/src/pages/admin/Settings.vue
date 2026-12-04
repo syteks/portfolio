@@ -74,7 +74,7 @@ async function savePartner() {
             </div>
             <div class="ui-field">
                 <span class="ui-label">Her birthday</span>
-                <DatePicker v-model="partner.birthday" :max="todayYmd()" placeholder="Add her birthday" label="Her birthday" />
+                <DatePicker v-model="partner.birthday" :max="todayYmd()" start-view="years" :start-year="2000" :show-today="false" placeholder="Add her birthday" label="Her birthday" />
                 <span class="ui-hint">On that day she gets "Feliz cumpleaños" with confetti 🎂</span>
             </div>
             <label class="ui-field"><span class="ui-label">Reset her password <span class="ui-hint">(optional)</span></span><input v-model="partnerPassword" type="password" autocomplete="new-password" minlength="10" class="ui-input" placeholder="Leave empty to keep it"></label>

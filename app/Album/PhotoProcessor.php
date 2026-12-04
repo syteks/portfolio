@@ -3,6 +3,7 @@
 namespace App\Album;
 
 use GdImage;
+use RuntimeException;
 
 /**
  * Re-encodes photos as JPEG: applies EXIF orientation, fits them inside a max edge
@@ -44,10 +45,10 @@ final class PhotoProcessor
         imageinterlace($image, true);
         $written = imagejpeg($image, $tmp, 86);
 
-        if (! $written || ! rename($tmp, $destination)) {
+        if (! $written || ! @rename($tmp, $destination)) {
             @unlink($tmp);
 
-            return false;
+            throw new RuntimeException(sprintf('Album storage: cannot write %s (%s).', $destination, $written ? 'rename failed' : 'write failed'));
         }
 
         return true;

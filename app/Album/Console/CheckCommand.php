@@ -97,7 +97,13 @@ final class CheckCommand extends Command
         $relative = 'checks/probe-'.now()->format('Ymd-His').'.jpg';
 
         try {
-            $stored = $files->store($source, $relative);
+            try {
+                $stored = $files->store($source, $relative);
+            } catch (Throwable $e) {
+                $this->row('write photo', $e->getMessage(), false);
+
+                return;
+            }
             $this->row('write photo', $stored ? $relative : 'failed', $stored);
             $size = $stored ? $files->dimensions($relative) : null;
             $this->row('read photo', $size ? "{$size[0]}×{$size[1]}" : 'failed', $size !== null);

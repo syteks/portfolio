@@ -2,6 +2,8 @@
 
 namespace App\Album;
 
+use RuntimeException;
+
 /**
  * Binary image files on the album volume (the bucket on Cloud Run).
  * Paths are relative, e.g. "year-2/3f9a….jpg" or "bucket/9c1e….jpg".
@@ -31,7 +33,11 @@ final class AlbumFiles
         return is_file($path) ? $path : null;
     }
 
-    /** Re-encodes $source into $relative (metadata stripped). */
+    /**
+     * Re-encodes $source into $relative (metadata stripped). False means the file isn't a
+     * readable image; a storage problem (volume missing or read-only) throws instead, so it
+     * reaches the logs as a 500 rather than looking like a bad photo.
+     */
     public function store(string $source, string $relative, ?int $maxEdge = null): bool
     {
         if (! self::valid($relative)) {
@@ -41,7 +47,10 @@ final class AlbumFiles
         $dir = dirname($this->root.'/'.$relative);
 
         if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
-            return false;
+            throw new RuntimeException(sprintf(
+                'Album storage: cannot create %s (root %s: %s).',
+                $dir, $this->root, ! is_dir($this->root) ? 'missing' : (is_writable($this->root) ? 'writable' : 'not writable'),
+            ));
         }
 
         return $this->processor->normalize($source, $this->root.'/'.$relative, $maxEdge ?? (int) config('album.photo_max_edge', 2560));
@@ -64,7 +73,13 @@ final class AlbumFiles
             return $source;
         }
 
-        return $this->processor->normalize($source, $thumb, (int) config('album.thumb_max_edge', 900)) ? $thumb : $source;
+        try {
+            return $this->processor->normalize($source, $thumb, (int) config('album.thumb_max_edge', 900)) ? $thumb : $source;
+        } catch (RuntimeException $e) {
+            report($e); // logged; the full-size photo still shows
+
+            return $source;
+        }
     }
 
     public function delete(string $relative): void

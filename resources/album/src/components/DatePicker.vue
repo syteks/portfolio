@@ -10,6 +10,10 @@ const props = defineProps({
     placeholder: { type: String, default: 'Pick a date' },
     clearable: { type: Boolean, default: true },
     label: { type: String, default: 'Date' },
+    // Birthdays: open on the year grid around startYear instead of this month, no "Today" button.
+    startView: { type: String, default: 'days' },
+    startYear: { type: Number, default: 0 },
+    showToday: { type: Boolean, default: true },
 });
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -105,10 +109,11 @@ function place() {
 }
 
 async function show() {
+    const empty = !parse(model.value);
     const d = parse(model.value) || parse(props.min && todayYmd < props.min ? props.min : todayYmd);
-    cursor.value = new Date(d.getFullYear(), d.getMonth(), 1);
+    cursor.value = new Date(empty && props.startYear ? props.startYear : d.getFullYear(), d.getMonth(), 1);
     focused.value = toYmd(d);
-    view.value = 'days';
+    view.value = empty && props.startView === 'years' ? 'years' : 'days';
     place();
     open.value = true;
     await nextTick();
@@ -179,7 +184,7 @@ onBeforeUnmount(() => {
             <div v-if="sheet" class="dp-grabber" aria-hidden="true"></div>
             <div class="dp-head">
                 <button type="button" class="dp-nav" :disabled="!canPrev" aria-label="Previous" @click="step(-1)"><Icon name="chevron-left" :size="18" /></button>
-                <button type="button" class="dp-title" :disabled="view === 'years'" @click="zoomOut">{{ title }}</button>
+                <button type="button" class="dp-title" :disabled="view === 'years'" :aria-label="view === 'years' ? title : `${title}, choose ${view === 'days' ? 'month' : 'year'}`" @click="zoomOut">{{ title }}<span v-if="view !== 'years'" class="dp-title__more" aria-hidden="true"> ▾</span></button>
                 <button type="button" class="dp-nav" :disabled="!canNext" aria-label="Next" @click="step(1)"><Icon name="chevron-right" :size="18" /></button>
             </div>
 
@@ -203,7 +208,8 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="dp-foot">
-                <button type="button" class="ui-btn ui-btn--soft ui-btn--sm" :disabled="disabled(todayYmd)" @click="select(todayYmd)">Today</button>
+                <button v-if="showToday" type="button" class="ui-btn ui-btn--soft ui-btn--sm" :disabled="disabled(todayYmd)" @click="select(todayYmd)">Today</button>
+                <span v-else></span>
                 <span class="ui-actions">
                     <button v-if="clearable && model" type="button" class="ui-btn ui-btn--ghost ui-btn--sm" @click="model = ''; close()">Clear</button>
                     <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" @click="close">Close</button>

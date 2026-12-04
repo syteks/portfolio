@@ -764,6 +764,7 @@ body.intro-done .hero__inner > :nth-child(6) { animation-delay: .8s; }
     .dp-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
     .dp-title { border: 0; background: none; padding: .4rem .7rem; border-radius: .7rem; font: 600 1.05rem var(--serif); color: var(--ink); cursor: pointer; }
     .dp-title:hover { background: #faf2ec; }
+    .dp-title__more { font-size: .8em; color: var(--berry); }
     .dp-nav { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 0; border-radius: 999px; background: #faf2ec; color: var(--ink); font-size: 1.1rem; cursor: pointer; }
     .dp-nav:hover:not(:disabled) { background: #f4e5dc; }
     .dp-nav:disabled { opacity: .35; cursor: not-allowed; }

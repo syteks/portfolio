@@ -40,7 +40,7 @@ async function savePassword() {
             </div>
             <div class="ui-field">
                 <span class="ui-label">Birthday</span>
-                <DatePicker v-model="profile.birthday" :max="todayYmd()" placeholder="Add your birthday" label="Birthday" />
+                <DatePicker v-model="profile.birthday" :max="todayYmd()" start-view="years" :start-year="2000" :show-today="false" placeholder="Add your birthday" label="Birthday" />
                 <span class="ui-hint">On that day the page wishes you a happy birthday 🎂</span>
             </div>
             <div class="ui-actions"><button class="ui-btn ui-btn--primary">Save profile</button></div>
