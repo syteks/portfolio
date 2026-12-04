@@ -9,6 +9,9 @@ const tabs = [
     ['/juntos/coupons', '🎟️', 'Coupons'],
     ['/juntos/bucket', '🌍', 'Bucket list'],
     ['/juntos/quiz', '🧠', 'Quiz'],
+    ['/juntos/board', '🎲', 'Board game'],
+    ['/juntos/calendar', '📅', 'Calendar'],
+    ['/juntos/help', '🤝', 'Help list'],
 ];
 </script>
 

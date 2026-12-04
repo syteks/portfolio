@@ -13,6 +13,9 @@ const PLACES = {
     coupons: 'looking at coupons 🎟️',
     bucket: 'on the bucket list 🌍',
     quiz: 'playing the quiz 🧠',
+    board: 'on the board game 🎲',
+    calendar: 'looking at our calendar 📅',
+    help: 'on the help list 🤝',
     edit: 'adding something new ✎',
 };
 

@@ -19,6 +19,9 @@ const router = createRouter({
         { path: '/juntos/coupons', component: () => import('./pages/Coupons.vue') },
         { path: '/juntos/bucket', component: () => import('./pages/Bucket.vue') },
         { path: '/juntos/quiz', component: () => import('./pages/Quiz.vue') },
+        { path: '/juntos/board', component: () => import('./pages/Board.vue') },
+        { path: '/juntos/calendar', component: () => import('./pages/Calendar.vue') },
+        { path: '/juntos/help', component: () => import('./pages/Help.vue') },
         {
             path: '/admin',
             component: admin,

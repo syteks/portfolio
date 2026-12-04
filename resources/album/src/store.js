@@ -28,7 +28,7 @@ export const overlayOpened = () => state.overlays++;
 export const overlayClosed = () => (state.overlays = Math.max(0, state.overlays - 1));
 
 const placeFor = path => path.startsWith('/album') ? 'album' : path.startsWith('/admin') ? 'edit'
-    : (path.match(/^\/juntos\/(daily|coupons|bucket|quiz)/) ?? [])[1] ?? 'home';
+    : (path.match(/^\/juntos\/(daily|coupons|bucket|quiz|board|calendar|help)/) ?? [])[1] ?? 'home';
 
 export const nameOf = uid => (uid === state.me?.id ? 'you' : uid === state.other?.id ? state.other.name : 'someone');
 
@@ -105,10 +105,32 @@ export function setLive(live) {
     applyLive(live, true);
 }
 
+// Idle lock: after album.idle_minutes without taps, keys or scrolling the page locks itself.
+// The server enforces the same limit; polls only count as activity when they say "active".
+const idleMs = (boot.idleMinutes ?? 60) * 60000;
+let lastInput = Date.now();
+let reported = lastInput;
+['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(type =>
+    addEventListener(type, () => (lastInput = Date.now()), { passive: true, capture: true }));
+
+function lock() {
+    clearInterval(timer);
+    const form = new FormData();
+    form.append('_token', boot.csrf);
+    fetch(`${base}/lock`, { method: 'POST', body: form, credentials: 'same-origin' }).finally(() => location.reload());
+}
+
 let timer = 0;
 const tick = async () => {
+    if (Date.now() - lastInput > idleMs) return lock();
     if (document.hidden) return;
-    try { applyLive(await api('POST', '/live', { where: state.where }), true); } catch { /* keep last */ }
+    const active = lastInput > reported;
+    try {
+        applyLive(await api('POST', '/live', { where: state.where, active }), true);
+        if (active) reported = lastInput;
+    } catch (e) {
+        if (e.status === 404 || e.status === 419) location.reload(); // session ended: show the lock page
+    }
 };
 
 /** Poll + presence heartbeat every 30s while the tab is visible; say goodbye when it closes. */

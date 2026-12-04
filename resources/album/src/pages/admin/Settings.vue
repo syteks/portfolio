@@ -2,7 +2,7 @@
 import { onMounted, reactive, ref } from 'vue';
 import { api } from '../../api.js';
 import { loadHome, state, toast } from '../../store.js';
-import { todayYmd } from '../../utils.js';
+import { countries, todayYmd, validFlag } from '../../utils.js';
 import MarkdownField from '../../components/MarkdownField.vue';
 import DatePicker from '../../components/DatePicker.vue';
 
@@ -30,7 +30,7 @@ async function save() {
 async function savePartner() {
     const { name, timezone, city, flag, birthday } = partner.value;
     try {
-        partner.value = await api('PUT', `/users/${partner.value.id}`, { name, timezone, city, flag, birthday: birthday || null, ...(partnerPassword.value ? { password: partnerPassword.value } : {}) });
+        partner.value = await api('PUT', `/users/${partner.value.id}`, { name, timezone, city, flag: validFlag(flag), birthday: birthday || null, ...(partnerPassword.value ? { password: partnerPassword.value } : {}) });
         state.other = partner.value;
         partnerPassword.value = '';
         toast('Saved ♥', 1800);
@@ -68,9 +68,9 @@ async function savePartner() {
                 <label class="ui-field"><span class="ui-label">Name</span><input v-model="partner.name" class="ui-input" maxlength="60"></label>
                 <label class="ui-field"><span class="ui-label">Timezone</span><select v-model="partner.timezone" class="ui-select"><option v-for="tz in timezones" :key="tz" :value="tz">{{ tz.replace(/_/g, ' ') }}</option></select></label>
             </div>
-            <div class="grid grid-cols-[1fr_6rem] gap-3">
+            <div class="grid grid-cols-[1fr_12rem] gap-3">
                 <label class="ui-field"><span class="ui-label">City</span><input v-model="partner.city" class="ui-input" maxlength="60"></label>
-                <label class="ui-field"><span class="ui-label">Flag</span><input v-model="partner.flag" class="ui-input text-center" maxlength="16"></label>
+                <label class="ui-field"><span class="ui-label">Flag</span><select v-model="partner.flag" class="ui-select"><option value="">—</option><option v-for="c in countries" :key="c.code" :value="c.flag">{{ c.flag }} {{ c.name }}</option></select></label>
             </div>
             <div class="ui-field">
                 <span class="ui-label">Her birthday</span>

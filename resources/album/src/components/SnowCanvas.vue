@@ -8,7 +8,9 @@ import { state } from '../store.js';
 const props = defineProps({ overlay: Boolean });
 const canvas = ref(null);
 const effect = computed(() => state.occasion?.effect ?? 'snow');
-let ctx, flakes = [], w = 0, h = 0, raf = 0, visible = true, ro, io;
+let ctx, flakes = [], w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true, ro, io;
+// Snow is drawn in a few alpha bands (one fill each) instead of one fill per flake.
+const SNOW_ALPHAS = [0.4, 0.55, 0.7];
 
 const PALETTES = {
     hearts: ['#ff8fa0', '#ffb3c1', '#ff6b81', '#ffd6dc'],
@@ -29,7 +31,7 @@ function makeFlake(randomY = true) {
         phase: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.04,
         angle: Math.random() * Math.PI * 2,
-        a: Math.random() * 0.4 + (kind === 'snow' ? 0.35 : 0.5),
+        a: kind === 'snow' ? Math.floor(Math.random() * SNOW_ALPHAS.length) : Math.random() * 0.4 + 0.5,
         color: palette ? palette[Math.floor(Math.random() * palette.length)] : '#ffffff',
     };
 }
@@ -37,7 +39,7 @@ function makeFlake(randomY = true) {
 function resize(regenerate = false) {
     const el = canvas.value;
     // Tiny particles don't need retina resolution; 1.5× saves a lot of pixels per frame.
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const oldW = w, oldH = h;
     w = el.clientWidth; h = el.clientHeight;
     if (!w || !h) return;
@@ -62,21 +64,35 @@ function heart(r) {
 }
 
 function draw(t) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const kind = effect.value;
+    const swayScale = kind === 'petals' ? 14 : 6;
+    const phaseT = t / 1600;
+
+    if (kind === 'snow') {
+        ctx.fillStyle = '#ffffff';
+        SNOW_ALPHAS.forEach((alpha, band) => {
+            ctx.globalAlpha = alpha;
+            ctx.beginPath();
+            for (const f of flakes) {
+                if (f.a !== band) continue;
+                const x = f.x + Math.sin(phaseT + f.phase) * f.sway * swayScale;
+                ctx.moveTo(x + f.r, f.y);
+                ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+            }
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        return;
+    }
+
     for (const f of flakes) {
-        const x = f.x + Math.sin(t / 1600 + f.phase) * f.sway * (kind === 'petals' ? 14 : 6);
+        const x = f.x + Math.sin(phaseT + f.phase) * f.sway * swayScale;
+        const cos = Math.cos(f.angle) * dpr, sin = Math.sin(f.angle) * dpr;
+        ctx.setTransform(cos, sin, -sin, cos, x * dpr, f.y * dpr);
         ctx.globalAlpha = f.a;
         ctx.fillStyle = f.color;
-        if (kind === 'snow') {
-            ctx.beginPath();
-            ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fill();
-            continue;
-        }
-        ctx.save();
-        ctx.translate(x, f.y);
-        ctx.rotate(f.angle);
         if (kind === 'hearts') heart(f.r);
         else if (kind === 'confetti') ctx.fillRect(-f.r, -f.r * 0.4, f.r * 2, f.r * 0.8);
         else {
@@ -84,15 +100,20 @@ function draw(t) {
             ctx.ellipse(0, 0, f.r, f.r * 0.55, 0, 0, Math.PI * 2);
             ctx.fill();
         }
-        ctx.restore();
     }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1;
 }
 
+// Movement is per 60 fps frame, scaled by real elapsed time: same speed at 30, 60 or 120 Hz,
+// and no slow-motion when a frame is dropped.
 function tick(t) {
+    const step = last ? Math.min((t - last) / 16.667, 3) : 1;
+    last = t;
+    const snow = effect.value === 'snow';
     for (const f of flakes) {
-        f.y += f.vy * (effect.value === 'snow' ? f.r / 1.6 : 1);
-        f.angle += f.spin;
+        f.y += f.vy * (snow ? f.r / 1.6 : 1) * step;
+        f.angle += f.spin * step;
         if (f.y > h + 14) Object.assign(f, makeFlake(false));
     }
     draw(t);
@@ -101,7 +122,7 @@ function tick(t) {
 
 // state.snow already defaults to off for reduced motion; an explicit "on" is honoured.
 const start = () => { if (!raf && visible && state.snow && (props.overlay || !state.overlays) && !document.hidden) raf = requestAnimationFrame(tick); };
-const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+const stop = () => { cancelAnimationFrame(raf); raf = 0; last = 0; };
 const onVisibility = () => (document.hidden ? stop() : start());
 
 onMounted(() => {

@@ -59,4 +59,31 @@ final class Permissions
     {
         return self::isOwner($user) || ($question['by'] ?? null) === $user['id'];
     }
+
+    public static function canEditCalendarEvent(array $user, array $event): bool
+    {
+        return self::isOwner($user) || ($event['added_by'] ?? null) === $user['id'];
+    }
+
+    /** Only the person who asked edits, deletes or reopens their request. */
+    public static function canEditHelp(array $user, array $item): bool
+    {
+        return ($item['by'] ?? null) === $user['id'];
+    }
+
+    /** You can't help yourself: only the other person takes an open, unclaimed request. */
+    public static function canTakeHelp(array $user, array $item): bool
+    {
+        return ($item['by'] ?? null) !== $user['id'] && empty($item['helper']) && empty($item['done_at']);
+    }
+
+    public static function canReleaseHelp(array $user, array $item): bool
+    {
+        return ($item['helper'] ?? null) === $user['id'] && empty($item['done_at']);
+    }
+
+    public static function canCompleteHelp(array $user, array $item): bool
+    {
+        return empty($item['done_at']) && in_array($user['id'], [$item['by'] ?? null, $item['helper'] ?? null], true);
+    }
 }

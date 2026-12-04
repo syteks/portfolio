@@ -10,6 +10,12 @@ final class Auth
 {
     private const KEY = 'album.user';
 
+    /** Fingerprint of the password hash at login; a password change ends every older session. */
+    private const PASSWORD_KEY = 'album.pw';
+
+    /** Unix time of the last real activity; older than album.idle_minutes means locked. */
+    private const ACTIVE_KEY = 'album.active_at';
+
     private ?array $user = null;
 
     private bool $resolved = false;
@@ -19,7 +25,16 @@ final class Auth
     public function user(): ?array
     {
         if (! $this->resolved) {
-            $this->user = $this->users->find($this->request->session()->get(self::KEY));
+            $session = $this->request->session();
+            $user = $this->users->find($session->get(self::KEY));
+            $valid = $user !== null && hash_equals(self::fingerprint($user), (string) $session->get(self::PASSWORD_KEY));
+
+            if ($valid && $this->idleTooLong()) {
+                $session->forget('album');
+                $valid = false;
+            }
+
+            $this->user = $valid ? $user : null;
             $this->resolved = true;
         }
 
@@ -46,8 +61,28 @@ final class Auth
     {
         $this->request->session()->regenerate();
         $this->request->session()->put(self::KEY, $user['id']);
+        $this->request->session()->put(self::PASSWORD_KEY, self::fingerprint($user));
+        $this->touch();
         $this->user = $user;
         $this->resolved = true;
+    }
+
+    /** Marks real activity now. */
+    public function touch(): void
+    {
+        $this->request->session()->put(self::ACTIVE_KEY, now()->getTimestamp());
+    }
+
+    private function idleTooLong(): bool
+    {
+        $last = $this->request->session()->get(self::ACTIVE_KEY);
+
+        return ! is_int($last) || now()->getTimestamp() - $last > config('album.idle_minutes') * 60;
+    }
+
+    public static function fingerprint(array $user): string
+    {
+        return hash('sha256', (string) ($user['password_hash'] ?? ''));
     }
 
     public function logout(): void

@@ -13,7 +13,7 @@ use Carbon\CarbonImmutable;
  */
 final class Live
 {
-    public const PLACES = ['home', 'album', 'daily', 'coupons', 'bucket', 'quiz', 'edit'];
+    public const PLACES = ['home', 'album', 'daily', 'coupons', 'bucket', 'quiz', 'board', 'calendar', 'help', 'edit'];
 
     public const MOODS = ['happy', 'loved', 'excited', 'calm', 'missing', 'tired', 'busy', 'stressed', 'sad', 'sick', 'grumpy', 'celebrating'];
 

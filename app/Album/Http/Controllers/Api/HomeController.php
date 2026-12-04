@@ -3,9 +3,12 @@
 namespace App\Album\Http\Controllers\Api;
 
 use App\Album\Content\Albums;
+use App\Album\Content\Board;
 use App\Album\Content\Bucket;
+use App\Album\Content\Calendar;
 use App\Album\Content\Coupons;
 use App\Album\Content\Daily;
+use App\Album\Content\HelpList;
 use App\Album\Content\Letters;
 use App\Album\Content\Live;
 use App\Album\Content\Markdown;
@@ -16,18 +19,19 @@ use App\Album\Store\AlbumStore;
 use App\Album\Store\CachedStore;
 use App\Album\Timeline;
 use App\Album\Users;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 final class HomeController extends ApiController
 {
-    public function home(Settings $settings, Albums $albums, Letters $letters, Daily $daily, Coupons $coupons, Bucket $bucket, Quiz $quiz, Timeline $timeline, Occasions $occasions): JsonResponse
+    public function home(Settings $settings, Albums $albums, Letters $letters, Daily $daily, Coupons $coupons, Bucket $bucket, Quiz $quiz, Board $board, Calendar $calendar, HelpList $help, Timeline $timeline, Occasions $occasions): JsonResponse
     {
         // One parallel round to Firestore instead of a dozen sequential reads.
         $store = app(AlbumStore::class);
         if ($store instanceof CachedStore) {
-            $store->warm(['users', 'settings', 'state', 'albums', 'photos', 'letters', 'coupons', 'bucket', 'quiz', 'quiz_answers', 'questions']);
+            $store->warm(['users', 'settings', 'state', 'albums', 'photos', 'letters', 'coupons', 'bucket', 'quiz', 'quiz_answers', 'questions', 'board', 'board_questions', 'calendar', 'help']);
         }
 
         $me = $this->me();
@@ -51,6 +55,9 @@ final class HomeController extends ApiController
                 'coupons' => count(array_filter($myCoupons['received'], fn ($c) => empty($c['redeemed_at']))),
                 'bucket' => ['done' => count(array_filter($items, fn ($i) => ! empty($i['done_at']))), 'total' => count($items)],
                 'quiz' => count($quiz->forUser($me['id'])['play']),
+                'board' => $board->isMyTurn($me['id']),
+                'calendar' => $calendar->upcoming(CarbonImmutable::now(Users::timezone($me['timezone'] ?? null))->startOfDay(), 1)[0] ?? null,
+                'help' => count(array_filter($help->open(), fn ($i) => ($i['by'] ?? null) !== $me['id'] && empty($i['helper']))),
             ],
         ]);
     }

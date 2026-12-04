@@ -26,3 +26,21 @@ export const todayYmd = () => {
 
 export const tilt = i => [-3, 2.5, -1.5, 3.2, -2.4, 1.6, -0.8, 2][i % 8];
 export const tape = i => ['rgba(246,214,208,.9)', 'rgba(205,232,220,.9)', 'rgba(246,227,161,.9)', 'rgba(207,224,243,.9)'][i % 4];
+
+export const flagEmoji = code => String.fromCodePoint(...[...code.toUpperCase()].map(c => 0x1f1a5 + c.charCodeAt(0)));
+
+export const countries = (() => {
+    if (typeof Intl.DisplayNames !== 'function') return [];
+    const names = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' });
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const list = [];
+    for (const a of letters) for (const b of letters) {
+        const code = a + b;
+        const name = /^(Q|X)|^(AA|EU|EZ|UN|ZZ)$/.test(code) ? null : names.of(code);
+        if (name && name !== code) list.push({ code, name, flag: flagEmoji(code) });
+    }
+    return list.sort((x, y) => x.name.localeCompare(y.name));
+})();
+
+// Old free-text flags ("canada", "CO") would fail validation; send only real flag emoji.
+export const validFlag = flag => (/^[\u{1F1E6}-\u{1F1FF}]{2}$/u.test(flag ?? '') ? flag : '');

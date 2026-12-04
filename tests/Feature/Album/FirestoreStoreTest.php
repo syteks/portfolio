@@ -81,4 +81,12 @@ class FirestoreStoreTest extends TestCase
         $this->assertSame(['options' => ['A', 'B'], 'correct' => 1, 'meta' => ['ok' => true]], $result['quiz']['q1']);
         $this->assertArrayHasKey('users', $result);
     }
+
+    public function test_a_given_token_skips_the_metadata_server(): void
+    {
+        (new FirestoreStore('demo-project', '(default)', 'album_', 'local-token'))->get('users', 'u_1');
+
+        Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer local-token'));
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'metadata.google.internal'));
+    }
 }

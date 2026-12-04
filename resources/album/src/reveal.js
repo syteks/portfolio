@@ -5,9 +5,12 @@ const io = new IntersectionObserver(entries => {
         const el = e.target;
         el.classList.add('in');
         io.unobserve(el);
+        // Drop the GPU layer once settled; hundreds of promoted photos cost memory and scroll smoothness.
+        const done = ev => { if (ev.target === el && ev.propertyName === 'transform') { el.classList.add('is-done'); el.removeEventListener('transitionend', done); } };
+        el.addEventListener('transitionend', done);
         if (el.classList.contains('polaroid') || el.classList.contains('cover')) {
             const delay = parseInt(getComputedStyle(el).getPropertyValue('--d')) || 0;
-            setTimeout(() => el.classList.add('is-settled'), 1100 + delay);
+            setTimeout(() => el.classList.add('is-settled'), 750 + delay);
         }
     }
 }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });

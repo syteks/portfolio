@@ -25,6 +25,8 @@ final class AppController
             return view('album.lock');
         }
 
+        app(Auth::class)->touch();
+
         $manifest = $this->manifest();
 
         return view('album.app', [
@@ -32,6 +34,7 @@ final class AppController
             'boot' => [
                 'base' => '/'.config('album.path'),
                 'csrf' => csrf_token(),
+                'idleMinutes' => config('album.idle_minutes'),
                 'me' => Users::public($user),
                 'other' => Users::public($users->other($user)),
                 'isOwner' => Permissions::isOwner($user),

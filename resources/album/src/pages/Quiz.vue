@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { api } from '../api.js';
 import { burst, state, toast } from '../store.js';
 import JuntosHeader from '../components/JuntosHeader.vue';
+import HowToPlay from '../components/HowToPlay.vue';
 
 const quiz = ref({ mine: [], play: [], played: [], my_score: { correct: 0, total: 0 }, their_score: { correct: 0, total: 0 } });
 const tab = ref('play');
@@ -64,6 +65,12 @@ watch(() => state.version, () => !result.value && load());
 
     <main class="paper page-pad">
         <section class="section !pt-10" style="max-width: 44rem">
+            <HowToPlay game="quiz">
+                <li><b>Write questions about yourself</b> in <i>About me</i>: 2 to 4 possible answers, and tick the right one.</li>
+                <li><b>Play</b> {{ other }}'s questions whenever you like. Pick an answer and you'll see right away if you got it.</li>
+                <li>The scores at the top show how well you know each other. Every wrong guess is saved in <i>Favourite mistakes</i> 😂</li>
+            </HowToPlay>
+
             <div class="mb-6 grid grid-cols-2 gap-4">
                 <div class="card !p-4 text-center">
                     <p class="kicker">You know {{ other }}</p>

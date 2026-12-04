@@ -1,14 +1,15 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { api, base, photoUrl } from '../api.js';
-import { burst, loadHome, nameOf, state, toast } from '../store.js';
-import { fmtDate, tilt, unlockText } from '../utils.js';
+import { burst, loadHome, state, toast } from '../store.js';
+import { fmtDate, tilt, todayYmd, unlockText } from '../utils.js';
 import NightHero from '../components/NightHero.vue';
 import IntroOverlay from '../components/IntroOverlay.vue';
 import Clocks from '../components/Clocks.vue';
 import HeartCard from '../components/HeartCard.vue';
 import CountdownCard from '../components/CountdownCard.vue';
 import LetterDialog from '../components/LetterDialog.vue';
+import GiftBox from '../components/GiftBox.vue';
 import NewAlbumDialog from '../components/NewAlbumDialog.vue';
 import PresenceBadge from '../components/PresenceBadge.vue';
 import MoodCard from '../components/MoodCard.vue';
@@ -49,6 +50,9 @@ const activities = computed(() => {
         { to: '/juntos/daily', emoji: '💬', title: 'Pregunta del día', text: a.daily.answered ? (a.daily.they_answered ? 'You both answered, go read ♥' : `Waiting for ${state.other?.name ?? 'them'}…`) : a.daily.question, badge: a.daily.answered ? '' : 'new' },
         { to: '/juntos/coupons', emoji: '🎟️', title: 'Love coupons', text: a.coupons ? `${a.coupons} waiting for you` : 'Give one away ♥', badge: a.coupons ? String(a.coupons) : '' },
         { to: '/juntos/bucket', emoji: '🌍', title: 'Bucket list', text: `${a.bucket.done} of ${a.bucket.total} done together`, badge: '' },
+        { to: '/juntos/calendar', emoji: '📅', title: 'Nuestro calendario', text: a.calendar ? `Next: ${a.calendar.title} · ${fmtDate(a.calendar.date, { day: 'numeric', month: 'short' })}` : 'Mark our moments', badge: a.calendar?.date === todayYmd() ? 'today' : '' },
+        { to: '/juntos/help', emoji: '🤝', title: '¿Me ayudas?', text: a.help ? `${state.other?.name ?? 'They'} could use your help with ${a.help} ${a.help === 1 ? 'thing' : 'things'}` : 'Ask for a hand, or lend one', badge: a.help ? String(a.help) : '' },
+        { to: '/juntos/board', emoji: '🎲', title: 'Juego de parejas', text: a.board ? 'Your turn! ♥' : 'Race to 20 squares', badge: a.board ? 'turn' : '' },
         { to: '/juntos/quiz', emoji: '🧠', title: 'How well do you know me?', text: a.quiz ? `${a.quiz} questions to play` : 'Write questions about you', badge: a.quiz ? String(a.quiz) : '' },
     ];
 });
@@ -159,23 +163,7 @@ async function openLetter(l) {
 
         <section id="letters" class="section">
             <div v-reveal class="section__head"><h2 class="section__title">Open when…<span class="section__es">para cuando me necesites</span></h2></div>
-            <div class="ow-grid">
-                <button v-for="(l, i) in home?.letters ?? []" :key="l.id" v-reveal type="button" :style="{ '--d': (i % 4) * 90 + 'ms' }"
-                        :class="['ow', { 'is-locked': l.locked, 'is-opened': l.opened_at && !l.locked }]" @click="openLetter(l)">
-                    <span class="mini-envelope" aria-hidden="true"><span class="seal">{{ l.locked ? '🔒' : '♥' }}</span></span>
-                    <span class="ow__title">{{ l.title }}</span>
-                    <span class="ow__state">
-                        <template v-if="l.locked">🔒 {{ unlockText(l.unlocks_on) }}</template>
-                        <template v-else-if="l.opened_at">opened {{ fmtDate(l.opened_at, { day: 'numeric', month: 'short' }) }}</template>
-                        <template v-else>from {{ nameOf(l.from) }} · tap to open</template>
-                    </span>
-                </button>
-                <RouterLink v-reveal class="ow ow--add no-underline" to="/admin/letters?new=1">
-                    <span class="mini-envelope" aria-hidden="true"><span class="seal">✎</span></span>
-                    <span class="ow__title">Write one for {{ state.other?.name ?? 'your person' }}</span>
-                    <span class="ow__state">sealed until they need it</span>
-                </RouterLink>
-            </div>
+            <GiftBox v-reveal :letters="home?.letters ?? []" @open="openLetter" />
         </section>
 
         <section id="cards" class="section">

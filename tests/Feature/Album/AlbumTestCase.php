@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Album;
 
+use App\Album\Auth;
 use App\Album\Users;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
@@ -52,7 +53,9 @@ abstract class AlbumTestCase extends TestCase
         // Fresh instances so the per-request store memo and auth don't leak between "requests".
         $this->app->forgetScopedInstances();
 
-        return $this->withSession(['album.user' => $user['id']]);
+        $fresh = app(Users::class)->find($user['id']) ?? $user;
+
+        return $this->withSession(['album.user' => $user['id'], 'album.pw' => Auth::fingerprint($fresh), 'album.active_at' => now()->getTimestamp()]);
     }
 
     protected function api(string $path): string

@@ -10,6 +10,9 @@ return [
 
     'storage_path' => env('ALBUM_STORAGE_PATH', storage_path('app/album')),
 
+    // Minutes without activity before the session locks (background polling doesn't count).
+    'idle_minutes' => (int) env('ALBUM_IDLE_MINUTES', 60),
+
     'store' => [
         // "file" (local dev) or "firestore" (Cloud Run)
         'driver' => env('ALBUM_STORE', 'file'),
@@ -18,6 +21,8 @@ return [
             'database' => env('ALBUM_FIRESTORE_DATABASE', '(default)'),
             // Collection name prefix, e.g. "album_" to keep these apart from other data.
             'prefix' => env('ALBUM_FIRESTORE_PREFIX', 'album_'),
+            // Local testing only: `gcloud auth print-access-token` (expires after an hour). Unset on Cloud Run.
+            'token' => env('ALBUM_FIRESTORE_TOKEN'),
         ],
     ],
 

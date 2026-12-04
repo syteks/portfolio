@@ -2,10 +2,13 @@
 
 use App\Album\Http\Controllers\Api\AccountController;
 use App\Album\Http\Controllers\Api\AlbumController;
+use App\Album\Http\Controllers\Api\BoardController;
 use App\Album\Http\Controllers\Api\BucketController;
+use App\Album\Http\Controllers\Api\CalendarController;
 use App\Album\Http\Controllers\Api\CardController;
 use App\Album\Http\Controllers\Api\CouponController;
 use App\Album\Http\Controllers\Api\DailyController;
+use App\Album\Http\Controllers\Api\HelpController;
 use App\Album\Http\Controllers\Api\HomeController;
 use App\Album\Http\Controllers\Api\LetterController;
 use App\Album\Http\Controllers\Api\QuizController;
@@ -43,6 +46,9 @@ Route::prefix($path)->middleware(['web', AlbumHeaders::class])->name('album.')->
             Route::get('/coupons', [CouponController::class, 'index']);
             Route::get('/bucket', [BucketController::class, 'index']);
             Route::get('/quiz', [QuizController::class, 'index']);
+            Route::get('/board', [BoardController::class, 'index']);
+            Route::get('/calendar', [CalendarController::class, 'index']);
+            Route::get('/help', [HelpController::class, 'index']);
             Route::get('/cards', [CardController::class, 'index']);
 
             Route::middleware('throttle:album-actions')->group(function () {
@@ -84,6 +90,24 @@ Route::prefix($path)->middleware(['web', AlbumHeaders::class])->name('album.')->
                 Route::post('/quiz', [QuizController::class, 'store']);
                 Route::delete('/quiz/{question}', [QuizController::class, 'destroy']);
                 Route::post('/quiz/{question}/answer', [QuizController::class, 'answer']);
+
+                Route::post('/board/questions', [BoardController::class, 'store']);
+                Route::delete('/board/questions/{question}', [BoardController::class, 'destroy']);
+                Route::post('/board/answer', [BoardController::class, 'answer']);
+                Route::post('/board/moves/{move}/accept', [BoardController::class, 'overrule']);
+                Route::post('/board/new', [BoardController::class, 'newGame']);
+
+                Route::post('/calendar', [CalendarController::class, 'store']);
+                Route::put('/calendar/{event}', [CalendarController::class, 'update'])->where('event', '[a-f0-9]{16}');
+                Route::delete('/calendar/{event}', [CalendarController::class, 'destroy'])->where('event', '[a-f0-9]{16}');
+
+                Route::post('/help', [HelpController::class, 'store']);
+                Route::put('/help/{item}', [HelpController::class, 'update'])->where('item', '[a-f0-9]{16}');
+                Route::delete('/help/{item}', [HelpController::class, 'destroy'])->where('item', '[a-f0-9]{16}');
+                Route::post('/help/{item}/take', [HelpController::class, 'take'])->where('item', '[a-f0-9]{16}');
+                Route::post('/help/{item}/release', [HelpController::class, 'release'])->where('item', '[a-f0-9]{16}');
+                Route::post('/help/{item}/done', [HelpController::class, 'complete'])->where('item', '[a-f0-9]{16}');
+                Route::post('/help/{item}/reopen', [HelpController::class, 'reopen'])->where('item', '[a-f0-9]{16}');
 
                 Route::put('/cards/{year}', [CardController::class, 'update'])->where('year', '20[0-9]{2}');
                 Route::delete('/cards/{year}', [CardController::class, 'destroy'])->where('year', '20[0-9]{2}');

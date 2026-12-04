@@ -2,6 +2,7 @@
 
 namespace App\Album\Http\Controllers\Api;
 
+use App\Album\Auth;
 use App\Album\Content\Settings;
 use App\Album\Users;
 use Illuminate\Http\JsonResponse;
@@ -29,7 +30,8 @@ final class AccountController extends ApiController
         abort_unless(Hash::check($data['current'], (string) ($this->me()['password_hash'] ?? '')), 422, 'Your current password is not right.');
 
         $this->accounts()->setPassword($this->me()['id'], $data['password']);
-        $request->session()->regenerate();
+        // New fingerprint keeps this session; every other one is logged out.
+        app(Auth::class)->login($this->accounts()->find($this->me()['id']));
 
         return response()->json(['ok' => true]);
     }
@@ -69,6 +71,10 @@ final class AccountController extends ApiController
 
         if (! empty($data['password'])) {
             $this->accounts()->setPassword($user, $data['password']);
+
+            if ($user === $this->me()['id']) {
+                app(Auth::class)->login($this->accounts()->find($user));
+            }
         }
 
         $this->changed();
@@ -82,7 +88,7 @@ final class AccountController extends ApiController
             'name' => ['sometimes', 'string', 'max:60'],
             'timezone' => ['sometimes', 'timezone:all'],
             'city' => ['sometimes', 'nullable', 'string', 'max:60'],
-            'flag' => ['sometimes', 'nullable', 'string', 'max:16'],
+            'flag' => ['sometimes', 'nullable', 'string', 'regex:/^[\x{1F1E6}-\x{1F1FF}]{2}$/u'],
             'birthday' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'after:1900-01-01', 'before_or_equal:today'],
         ]);
     }

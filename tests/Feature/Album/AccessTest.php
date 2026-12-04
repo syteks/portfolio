@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Album;
 
+use App\Album\Auth;
+
 class AccessTest extends AlbumTestCase
 {
     public function test_logged_out_visitors_only_ever_see_the_lock_page(): void
@@ -17,6 +19,42 @@ class AccessTest extends AlbumTestCase
         $this->getJson($this->api('/home'))->assertNotFound();
         $this->get($this->base.'/assets/main-abc.js')->assertNotFound();
         $this->get($this->base.'/photo/0123456789abcdef')->assertNotFound();
+    }
+
+    public function test_a_password_change_ends_other_sessions(): void
+    {
+        $old = ['album.user' => $this->partner['id'], 'album.pw' => Auth::fingerprint($this->partner), 'album.active_at' => now()->getTimestamp()];
+        $this->withSession($old)->getJson($this->api('/home'))->assertOk();
+
+        $this->as($this->owner)->putJson($this->api('/users/'.$this->partner['id']), ['password' => 'brand-new-password'])->assertOk();
+
+        $this->app->forgetScopedInstances();
+        $this->flushSession();
+        $this->withSession($old)->getJson($this->api('/home'))->assertNotFound();
+    }
+
+    public function test_the_session_locks_after_an_hour_without_activity(): void
+    {
+        $this->post($this->base.'/unlock', ['email' => 'her@example.com', 'password' => 'partner-password']);
+
+        // Background polls alone don't keep it open.
+        $this->fresh()->travel(40)->minutes();
+        $this->postJson($this->api('/live'), ['where' => 'home'])->assertOk();
+        $this->fresh()->travel(21)->minutes();
+        $this->postJson($this->api('/live'), ['where' => 'home'])->assertNotFound();
+        $this->get($this->base)->assertSee('your email');
+    }
+
+    public function test_real_activity_keeps_the_session_open(): void
+    {
+        $this->post($this->base.'/unlock', ['email' => 'her@example.com', 'password' => 'partner-password']);
+
+        $this->fresh()->travel(50)->minutes();
+        $this->postJson($this->api('/live'), ['where' => 'home', 'active' => true])->assertOk();
+        $this->fresh()->travel(50)->minutes();
+        $this->getJson($this->api('/board'))->assertOk();
+        $this->fresh()->travel(59)->minutes();
+        $this->getJson($this->api('/home'))->assertOk();
     }
 
     public function test_login_with_email_and_password(): void
@@ -100,5 +138,13 @@ class AccessTest extends AlbumTestCase
                 @rmdir($dir);
             }
         }
+    }
+
+    /** A new request: drop the per-request auth/store memo like the real app does. */
+    private function fresh(): static
+    {
+        $this->app->forgetScopedInstances();
+
+        return $this;
     }
 }

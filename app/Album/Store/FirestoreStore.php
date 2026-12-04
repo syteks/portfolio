@@ -10,7 +10,8 @@ use RuntimeException;
 
 /**
  * Firestore over REST. On Cloud Run the access token comes from the metadata server,
- * so the service account only needs roles/datastore.user — no key files.
+ * so the service account only needs roles/datastore.user — no key files. Locally a
+ * short-lived token can be passed instead (gcloud auth print-access-token).
  */
 final class FirestoreStore implements AlbumStore
 {
@@ -22,7 +23,10 @@ final class FirestoreStore implements AlbumStore
         private readonly string $project,
         private readonly string $database,
         private readonly string $prefix = '',
+        ?string $token = null,
     ) {
+        $this->token = $token !== null && $token !== '' ? $token : null;
+
         if (! preg_match('/^[a-z0-9-]{4,63}$/', $project)
             || ! preg_match('/^(\(default\)|[a-z0-9-]{1,63})$/', $database)
             || ! preg_match('/^[A-Za-z0-9_]{0,40}$/', $prefix)) {

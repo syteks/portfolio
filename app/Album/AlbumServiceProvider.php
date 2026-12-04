@@ -2,6 +2,7 @@
 
 namespace App\Album;
 
+use App\Album\Console\CheckCommand;
 use App\Album\Console\DemoCommand;
 use App\Album\Console\MigrateFilesCommand;
 use App\Album\Console\UserCommand;
@@ -24,6 +25,7 @@ final class AlbumServiceProvider extends ServiceProvider
                     (string) config('album.store.firestore.project'),
                     (string) config('album.store.firestore.database', '(default)'),
                     (string) config('album.store.firestore.prefix', ''),
+                    config('album.store.firestore.token'),
                 )
                 : new FileStore(rtrim((string) config('album.storage_path'), '/').'/.state.json');
 
@@ -45,7 +47,7 @@ final class AlbumServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(base_path('routes/album.php'));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([DemoCommand::class, MigrateFilesCommand::class, UserCommand::class]);
+            $this->commands([CheckCommand::class, DemoCommand::class, MigrateFilesCommand::class, UserCommand::class]);
         }
     }
 }
