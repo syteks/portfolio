@@ -30,6 +30,8 @@ server {
 
     # Your existing static file location is fine, but the /build/ one is more specific for Vite
     location ~* \.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+        # Not a public file (e.g. the album's own assets): let Laravel answer.
+        try_files $uri /index.php?$query_string;
         expires 6M;
         access_log off;
         add_header Cache-Control "public";
