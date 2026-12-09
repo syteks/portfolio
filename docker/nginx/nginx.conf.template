@@ -6,6 +6,10 @@ server {
     client_max_body_size 24m;
     index index.php index.html;
 
+    server_tokens off;
+    add_header_inherit merge;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
     # Serve static assets from Vite's build directory
     location ~ ^/build/(.*)$ {
         alias /var/www/public/build/$1; # Assumes Vite builds to /var/www/public/build

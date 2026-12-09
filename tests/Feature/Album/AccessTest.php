@@ -96,6 +96,30 @@ class AccessTest extends AlbumTestCase
         $this->post($this->base.'/unlock', ['email' => 'her@example.com', 'password' => 'partner-password'])->assertStatus(429);
     }
 
+    public function test_login_limit_is_per_visitor_behind_the_proxy(): void
+    {
+        $proxy = ['REMOTE_ADDR' => '169.254.1.1'];
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->withServerVariables($proxy + ['HTTP_X_FORWARDED_FOR' => '203.0.113.9'])
+                ->post($this->base.'/unlock', ['email' => "x{$i}@example.com", 'password' => 'nope']);
+        }
+
+        $this->withServerVariables($proxy + ['HTTP_X_FORWARDED_FOR' => '203.0.113.9'])
+            ->post($this->base.'/unlock', ['email' => 'y@example.com', 'password' => 'nope'])->assertStatus(429);
+        // A spoofed left-hand entry doesn't escape the limit: the proxy appends the real IP last.
+        $this->withServerVariables($proxy + ['HTTP_X_FORWARDED_FOR' => '1.2.3.4, 203.0.113.9'])
+            ->post($this->base.'/unlock', ['email' => 'z@example.com', 'password' => 'nope'])->assertStatus(429);
+        $this->withServerVariables($proxy + ['HTTP_X_FORWARDED_FOR' => '198.51.100.7'])
+            ->post($this->base.'/unlock', ['email' => 'her@example.com', 'password' => 'partner-password'])->assertRedirect();
+    }
+
+    public function test_forwarded_host_is_ignored(): void
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => '169.254.1.1', 'HTTP_X_FORWARDED_HOST' => 'evil.example'])
+            ->get($this->base)->assertOk()->assertDontSee('evil.example');
+    }
+
     public function test_owner_only_endpoints(): void
     {
         $this->as($this->partner)->putJson($this->api('/settings'), ['title' => 'x'])->assertForbidden();
