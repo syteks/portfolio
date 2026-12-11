@@ -50,6 +50,7 @@ function onTouchEnd(e) {
     <dialog ref="dialog" class="lightbox" aria-label="Photo" @close="onClosed" @click.self="close" @keydown="onKey"
             @touchstart.passive="onTouchStart" @touchend="onTouchEnd">
         <template v-if="index !== null && index !== undefined && photos[index]">
+            <p v-if="photos.length > 1" class="lightbox__count">{{ index + 1 }} / {{ photos.length }}</p>
             <button class="lightbox__close" type="button" aria-label="Close" @click="close"><Icon name="x" /></button>
             <button v-if="photos.length > 1" class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous photo" @click="step(-1)"><Icon name="chevron-left" :size="22" /></button>
             <figure>

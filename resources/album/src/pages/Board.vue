@@ -103,8 +103,8 @@ watch(() => state.version, () => !result.value && load());
     <JuntosHeader title="Juego de parejas" es="answer right, move forward" />
 
     <main class="paper page-pad">
-        <section v-if="data" class="section !pt-10" style="max-width: 44rem">
-            <HowToPlay game="board">
+        <section v-if="data" class="section board-page !pt-10">
+            <HowToPlay class="board-page__how" game="board">
                 <li><b>Write questions about yourself</b> in <i>My questions</i>, things only you know the answer to. Stuck? Pick one from <i>Need ideas?</i></li>
                 <li><b>On your turn</b>, answer one of {{ otherName }}'s questions about them. You'll see 🎲 <i>Your turn!</i> on the home page.</li>
                 <li><b>Right answer</b>: you move 1 square and play again. <b>Wrong</b>: it's {{ otherName }}'s turn.</li>
@@ -113,104 +113,118 @@ watch(() => state.version, () => !result.value && load());
                 <li><b>First to square {{ data.squares }} wins ♥</b> The loser starts the next game.</li>
             </HowToPlay>
 
-            <p v-if="pos(me.id) === 0 || (other && pos(other.id) === 0)" class="m-0 mb-2 flex items-center gap-2 text-sm text-ink-soft">
-                Start
-                <span v-if="pos(me.id) === 0" class="board__token" :title="me.name">{{ token(me) }}</span>
-                <span v-if="other && pos(other.id) === 0" class="board__token board__token--other" :title="other.name">{{ token(other) }}</span>
-            </p>
-            <div class="board card !p-3" :style="{ '--rows': Math.ceil(data.squares / 5) }" aria-label="Board">
-                <div v-for="c in cells" :key="c.n" class="board__cell" :class="{ 'board__cell--goal': c.n === data.squares }" :style="{ gridRow: c.row, gridColumn: c.col }">
-                    <span class="board__n">{{ c.n === data.squares ? '♥' : c.n }}</span>
+            <div class="board-page__board">
+                <p v-if="pos(me.id) === 0 || (other && pos(other.id) === 0)" class="m-0 mb-2 flex items-center gap-2 text-sm text-ink-soft">
+                    Start
+                    <span v-if="pos(me.id) === 0" class="board__token" :title="me.name">{{ token(me) }}</span>
+                    <span v-if="other && pos(other.id) === 0" class="board__token board__token--other" :title="other.name">{{ token(other) }}</span>
+                </p>
+                <div class="board card !p-3" :style="{ '--rows': Math.ceil(data.squares / 5) }" aria-label="Board">
+                    <div v-for="c in cells" :key="c.n" class="board__cell" :class="{ 'board__cell--goal': c.n === data.squares }" :style="{ gridRow: c.row, gridColumn: c.col }">
+                        <span class="board__n">{{ c.n === data.squares ? '♥' : c.n }}</span>
+                    </div>
+                    <span v-for="t in tokens" :key="t.user.id" class="board__slot" :class="t.other ? 'board__slot--other' : ''" :style="{ '--c': t.c, '--r': t.r }">
+                        <span :class="['board__token', t.other ? 'board__token--other' : '']" :title="t.user.name">{{ token(t.user) }}</span>
+                    </span>
                 </div>
-                <span v-for="t in tokens" :key="t.user.id" class="board__slot" :class="t.other ? 'board__slot--other' : ''" :style="{ '--c': t.c, '--r': t.r }">
-                    <span :class="['board__token', t.other ? 'board__token--other' : '']" :title="t.user.name">{{ token(t.user) }}</span>
-                </span>
-            </div>
-            <p class="m-0 mt-2 text-center text-sm text-ink-soft">
-                {{ token(me) }} You: {{ pos(me.id) }}/{{ data.squares }}
-                <template v-if="other"> · {{ token(other) }} {{ otherName }}: {{ pos(other.id) }}/{{ data.squares }}</template>
-            </p>
-
-            <div class="my-6 flex flex-wrap justify-center gap-2">
-                <button v-for="[key, label] in [['play', 'Play'], ['mine', `My questions (${data.mine.length})`], ['moves', 'This game']]" :key="key"
-                        type="button" :class="['btn', tab === key ? '' : 'btn--ghost']" @click="tab = key">{{ label }}</button>
+                <p class="m-0 mt-2 text-center text-sm text-ink-soft">
+                    {{ token(me) }} You: {{ pos(me.id) }}/{{ data.squares }}
+                    <template v-if="other"> · {{ token(other) }} {{ otherName }}: {{ pos(other.id) }}/{{ data.squares }}</template>
+                </p>
             </div>
 
-            <template v-if="tab === 'play'">
-                <div v-if="game.winner" class="card grid justify-items-center gap-3 text-center">
-                    <p class="m-0 font-hand text-4xl text-berry-deep">{{ game.winner === me.id ? '¡Ganaste! You won ♥' : `${otherName} won this one ♥` }}</p>
-                    <button class="btn" type="button" :disabled="busy" @click="newGame">New game</button>
+            <div class="board-page__play">
+                <div class="my-6 flex flex-wrap justify-center gap-2">
+                    <button v-for="[key, label] in [['play', 'Play'], ['mine', `My questions (${data.mine.length})`], ['moves', 'This game']]" :key="key"
+                            type="button" :class="['btn', tab === key ? '' : 'btn--ghost']" @click="tab = key">{{ label }}</button>
                 </div>
 
-                <div v-else-if="result" class="card grid gap-3">
-                    <p v-if="result.grade === 'correct'" class="m-0 font-hand text-4xl text-pine">¡Sí! +1, go again ♥</p>
-                    <template v-else>
-                        <p class="m-0 font-hand text-4xl text-berry-deep">{{ result.grade === 'close' ? 'So close!' : 'Nope! 😂' }}</p>
-                        <p class="m-0">It was <b>{{ result.answers[0] }}</b>. Now it's {{ otherName }}'s turn.<template v-if="result.grade === 'close'"> {{ otherName }} can still accept your answer.</template></p>
-                    </template>
-                    <button class="btn justify-self-start" type="button" @click="result = null; load()">Continue →</button>
-                </div>
-
-                <form v-else-if="myTurn && data.question" class="card grid gap-4" @submit.prevent="submit">
-                    <p class="kicker">Your turn · question about {{ otherName }}</p>
-                    <h2 class="m-0 font-hand text-4xl leading-tight text-berry-deep">{{ data.question.question }}</h2>
-                    <input v-model="answer" class="ui-input" maxlength="200" autocomplete="off" required
-                           :placeholder="data.question.words > 1 ? `Your answer (${data.question.words} words)` : 'Your answer'">
-                    <p class="m-0 text-sm text-ink-soft">Spelling, accents and small typos don't matter.</p>
-                    <button class="btn justify-self-start" :disabled="busy">Answer</button>
-                </form>
-
-                <p v-else-if="myTurn" class="empty">It's your turn, but {{ otherName }} has no new questions for you. Ask them to write some 💭</p>
-                <p v-else class="empty">Waiting for {{ otherName }} to play… 🎲<br><small>You'll see the board move when they do.</small></p>
-            </template>
-
-            <template v-else-if="tab === 'mine'">
-                <form class="card mb-6 grid gap-3" @submit.prevent="add">
-                    <p class="kicker">A question about you for {{ otherName }}</p>
-                    <input ref="questionInput" v-model="form.question" class="ui-input" maxlength="200" required placeholder="What's my favourite…?">
-                    <input v-for="(a, i) in form.answers" :key="i" v-model="form.answers[i]" class="ui-input" maxlength="120"
-                           :placeholder="i === 0 ? 'The answer' : 'Another way to say it (optional)'">
-                    <button v-if="form.answers.length < 5" type="button" class="linkish justify-self-start" @click="form.answers.push('')">+ another accepted answer</button>
-                    <p class="m-0 text-sm text-ink-soft">Key words are enough: for "Parque Arví in Medellín", "arvi medellin" counts.</p>
-                    <button class="btn justify-self-start">Add question</button>
-                </form>
-
-                <details v-if="data.suggestions.length" class="card mb-6">
-                    <summary class="cursor-pointer font-medium">Need ideas? {{ data.suggestions.length }} couple questions</summary>
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        <button v-for="s in data.suggestions" :key="s" type="button" class="suggestion" @click="suggest(s)">{{ s }}</button>
+                <template v-if="tab === 'play'">
+                    <div v-if="game.winner" class="card grid justify-items-center gap-3 text-center">
+                        <p class="m-0 font-hand text-4xl text-berry-deep">{{ game.winner === me.id ? '¡Ganaste! You won ♥' : `${otherName} won this one ♥` }}</p>
+                        <button class="btn" type="button" :disabled="busy" @click="newGame">New game</button>
                     </div>
-                </details>
 
-                <p v-if="!data.mine.length" class="empty">No questions yet. Write a few so {{ otherName }} can play ♥</p>
-                <article v-for="q in data.mine" :key="q.id" class="card mb-3 !p-4">
-                    <div class="flex items-start justify-between gap-3">
-                        <p class="m-0 font-medium">{{ q.question }}</p>
-                        <button type="button" class="linkish" @click="remove(q)">delete</button>
+                    <div v-else-if="result" class="card grid gap-3">
+                        <p v-if="result.grade === 'correct'" class="m-0 font-hand text-4xl text-pine">¡Sí! +1, go again ♥</p>
+                        <template v-else>
+                            <p class="m-0 font-hand text-4xl text-berry-deep">{{ result.grade === 'close' ? 'So close!' : 'Nope! 😂' }}</p>
+                            <p class="m-0">It was <b>{{ result.answers[0] }}</b>. Now it's {{ otherName }}'s turn.<template v-if="result.grade === 'close'"> {{ otherName }} can still accept your answer.</template></p>
+                        </template>
+                        <button class="btn justify-self-start" type="button" @click="result = null; load()">Continue →</button>
                     </div>
-                    <p class="m-0 mt-1 text-sm text-ink-soft">
-                        {{ q.answers.join(' · ') }}<template v-if="q.asked"> · asked this game</template>
-                    </p>
-                </article>
-            </template>
 
-            <template v-else>
-                <p v-if="!data.moves.length" class="empty">No moves yet this game.</p>
-                <article v-for="m in data.moves" :key="m.id" class="card mb-3 grid gap-1 !p-4">
-                    <p class="m-0 text-sm text-ink-soft">{{ m.player === me.id ? 'You' : otherName }} · {{ m.question }}</p>
-                    <p class="m-0">
-                        "{{ m.given }}"
-                        <b :class="m.grade === 'correct' || m.overruled ? 'text-pine' : 'text-berry-deep'">{{ m.overruled ? '✓ accepted' : gradeText[m.grade] }}</b>
-                        <span v-if="m.grade !== 'correct'" class="text-ink-soft"> — {{ m.answers[0] }}</span>
-                    </p>
-                    <button v-if="m.can_overrule" type="button" class="btn btn--ghost justify-self-start !py-1" :disabled="busy" @click="accept(m)">That's right, actually ✓</button>
-                </article>
-            </template>
+                    <form v-else-if="myTurn && data.question" class="card grid gap-4" @submit.prevent="submit">
+                        <p class="kicker">Your turn · question about {{ otherName }}</p>
+                        <h2 class="m-0 font-hand text-4xl leading-tight text-berry-deep">{{ data.question.question }}</h2>
+                        <input v-model="answer" class="ui-input" maxlength="200" autocomplete="off" required
+                               :placeholder="data.question.words > 1 ? `Your answer (${data.question.words} words)` : 'Your answer'">
+                        <p class="m-0 text-sm text-ink-soft">Spelling, accents and small typos don't matter.</p>
+                        <button class="btn justify-self-start" :disabled="busy">Answer</button>
+                    </form>
+
+                    <p v-else-if="myTurn" class="empty">It's your turn, but {{ otherName }} has no new questions for you. Ask them to write some 💭</p>
+                    <p v-else class="empty">Waiting for {{ otherName }} to play… 🎲<br><small>You'll see the board move when they do.</small></p>
+                </template>
+
+                <template v-else-if="tab === 'mine'">
+                    <form class="card mb-6 grid gap-3" @submit.prevent="add">
+                        <p class="kicker">A question about you for {{ otherName }}</p>
+                        <input ref="questionInput" v-model="form.question" class="ui-input" maxlength="200" required placeholder="What's my favourite…?">
+                        <input v-for="(a, i) in form.answers" :key="i" v-model="form.answers[i]" class="ui-input" maxlength="120"
+                               :placeholder="i === 0 ? 'The answer' : 'Another way to say it (optional)'">
+                        <button v-if="form.answers.length < 5" type="button" class="linkish justify-self-start" @click="form.answers.push('')">+ another accepted answer</button>
+                        <p class="m-0 text-sm text-ink-soft">Key words are enough: for "Parque Arví in Medellín", "arvi medellin" counts.</p>
+                        <button class="btn justify-self-start">Add question</button>
+                    </form>
+
+                    <details v-if="data.suggestions.length" class="card mb-6">
+                        <summary class="cursor-pointer font-medium">Need ideas? {{ data.suggestions.length }} couple questions</summary>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button v-for="s in data.suggestions" :key="s" type="button" class="suggestion" @click="suggest(s)">{{ s }}</button>
+                        </div>
+                    </details>
+
+                    <p v-if="!data.mine.length" class="empty">No questions yet. Write a few so {{ otherName }} can play ♥</p>
+                    <article v-for="q in data.mine" :key="q.id" class="card mb-3 !p-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="m-0 font-medium">{{ q.question }}</p>
+                            <button type="button" class="linkish" @click="remove(q)">delete</button>
+                        </div>
+                        <p class="m-0 mt-1 text-sm text-ink-soft">
+                            {{ q.answers.join(' · ') }}<template v-if="q.asked"> · asked this game</template>
+                        </p>
+                    </article>
+                </template>
+
+                <template v-else>
+                    <p v-if="!data.moves.length" class="empty">No moves yet this game.</p>
+                    <article v-for="m in data.moves" :key="m.id" class="card mb-3 grid gap-1 !p-4">
+                        <p class="m-0 text-sm text-ink-soft">{{ m.player === me.id ? 'You' : otherName }} · {{ m.question }}</p>
+                        <p class="m-0">
+                            "{{ m.given }}"
+                            <b :class="m.grade === 'correct' || m.overruled ? 'text-pine' : 'text-berry-deep'">{{ m.overruled ? '✓ accepted' : gradeText[m.grade] }}</b>
+                            <span v-if="m.grade !== 'correct'" class="text-ink-soft"> — {{ m.answers[0] }}</span>
+                        </p>
+                        <button v-if="m.can_overrule" type="button" class="btn btn--ghost justify-self-start !py-1" :disabled="busy" @click="accept(m)">That's right, actually ✓</button>
+                    </article>
+                </template>
+            </div>
         </section>
     </main>
 </template>
 
 <style scoped>
+.board-page { max-width: 44rem; }
+/* Laptops: the board on the left, how-to and the question (or your list) beside it. */
+@media (min-width: 1024px) {
+    .board-page { max-width: 72rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 3rem; align-items: start; }
+    .board-page__how { grid-area: 1 / 2; }
+    .board-page__board { grid-area: 1 / 1 / 3; }
+    .board-page__play { grid-area: 2 / 2; }
+    .board-page__play > :first-child { margin-top: 0; }
+}
+@media (min-width: 1024px) and (min-height: 700px) { .board-page__board { position: sticky; top: 1.5rem; } }
 .board {
     --gap: .4rem;
     position: relative;

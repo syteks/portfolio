@@ -27,14 +27,14 @@ onMounted(() => loadHome().catch(e => toast(e.message)));
         <div v-if="!list.length" class="ui-empty"><b>No collections yet</b><button type="button" class="ui-btn ui-btn--soft ui-btn--sm" @click="creating = true">Create the first one</button></div>
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <RouterLink v-for="a in list" :key="a.key" :to="`/admin/albums/${a.key}`"
-                        class="ui-card group flex items-center gap-4 !p-3 text-inherit no-underline transition hover:-translate-y-0.5 hover:shadow-xl">
+                        class="ui-card lift-card group flex items-center gap-4 !p-3 text-inherit no-underline">
                 <span class="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-blush">
                     <img v-if="a.cover" :src="photoUrl(a.cover, true)" alt="" class="h-full w-full object-cover transition group-hover:scale-105" loading="lazy">
                     <span v-else class="text-3xl">{{ a.emoji || '♥' }}</span>
                 </span>
                 <span class="grid min-w-0 gap-0.5">
                     <span class="truncate font-hand text-[1.75rem] leading-none text-berry-deep">{{ a.kind === 'custom' && a.emoji ? a.emoji + ' ' : '' }}{{ a.label }}</span>
-                    <span v-if="a.title" class="truncate text-sm font-medium">{{ a.title }}</span>
+                    <span v-if="a.title" class="line-clamp-2 text-sm font-medium">{{ a.title }}</span>
                     <span class="ui-hint">
                         <template v-if="a.from">{{ fmtDate(a.from) }} – {{ a.current ? 'today' : fmtDate(a.to) }}</template>
                         <template v-else-if="a.date">{{ fmtDate(a.date) }}</template>

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { api, photoUrl } from '../api.js';
 import { state } from '../store.js';
 import { fmtDate, tape, tilt } from '../utils.js';
@@ -24,6 +24,32 @@ watch(() => state.version, load);
 const notes = computed(() => (album.value?.notes ?? []).filter(n => n.html));
 const wroteMine = computed(() => notes.value.some(n => n.user === state.me.id));
 const fmt = d => fmtDate(d, { day: 'numeric', month: 'long', year: 'numeric' });
+
+// As many 250px+ columns as fit, at most three.
+const grid = ref(null);
+const perRow = ref(1);
+const ro = new ResizeObserver(([e]) => {
+    const gap = parseFloat(getComputedStyle(e.target).columnGap) || 0;
+    perRow.value = Math.max(1, Math.min(3, Math.floor((e.contentRect.width + gap) / (250 + gap))));
+});
+watch(grid, (el, old) => { if (old) ro.unobserve(old); if (el) ro.observe(el); }, { flush: 'post' });
+onBeforeUnmount(() => ro.disconnect());
+
+// Masonry in reading order: each photo joins the shortest column so far, so 1, 2, 3 run across the top.
+// The add tile counts as one more item and ends whichever column is shortest after the photos.
+const shortest = cols => cols.reduce((a, b) => (b.h < a.h ? b : a));
+const columns = computed(() => {
+    const photos = album.value?.photos ?? [];
+    const cols = Array.from({ length: Math.min(perRow.value, photos.length + 1) }, () => ({ h: 0, items: [] }));
+    photos.forEach((p, i) => {
+        const col = shortest(cols);
+        col.items.push({ p, i });
+        // Photo height plus frame, caption and gap, in column widths.
+        col.h += (p.width && p.height ? p.height / p.width : 1) + (p.caption ? 0.3 : 0.25);
+    });
+    return cols;
+});
+const addCol = computed(() => columns.value.indexOf(shortest(columns.value)));
 </script>
 
 <template>
@@ -41,15 +67,23 @@ const fmt = d => fmtDate(d, { day: 'numeric', month: 'long', year: 'numeric' });
     <main class="paper page-pad">
         <p v-if="error" class="empty">{{ error }}</p>
         <section v-if="album" class="chapter">
-            <div class="polaroids">
-                <figure v-for="(p, i) in album.photos" :key="p.id" v-reveal class="polaroid"
-                        :style="{ '--r': tilt(i) + 'deg', '--d': (i % 3) * 120 + 'ms', '--tape': tape(i) }">
-                    <button class="polaroid__btn" type="button" @click="open = i">
-                        <img :src="photoUrl(p.id, true)" :alt="p.caption || `A memory from ${album.label}`" :width="p.width" :height="p.height" loading="lazy" decoding="async">
-                    </button>
-                    <figcaption v-if="p.caption">{{ p.caption }}</figcaption>
-                </figure>
-                <PhotoUploader :album-key="album.key" variant="polaroid" @uploaded="load" />
+            <div ref="grid" class="polaroids" :style="{ '--cols': perRow }">
+                <div v-for="(col, c) in columns" :key="c" class="polaroids__col">
+                    <div v-for="{ p, i } in col.items" :key="p.id" v-reveal class="polaroid"
+                         :style="{ '--r': tilt(i) + 'deg', '--d': c * 120 + 'ms', '--tape': tape(i) }">
+                        <figure class="polaroid__paper">
+                            <button class="polaroid__btn" type="button" @click="open = i">
+                                <img :src="photoUrl(p.id, true)" :alt="p.caption || `A memory from ${album.label}`" :width="p.width" :height="p.height" loading="lazy" decoding="async">
+                            </button>
+                            <figcaption v-if="p.caption">{{ p.caption }}</figcaption>
+                        </figure>
+                    </div>
+                    <div :id="`polaroids-end-${c}`"></div>
+                </div>
+                <!-- Teleported, so moving the tile to another column keeps a running upload and its errors. -->
+                <Teleport defer :to="`#polaroids-end-${addCol}`">
+                    <PhotoUploader :album-key="album.key" variant="polaroid" @uploaded="load" />
+                </Teleport>
             </div>
 
             <details v-for="note in notes" :key="note.user" v-reveal class="letter">

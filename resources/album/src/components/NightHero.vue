@@ -1,11 +1,12 @@
 <script setup>
 import SnowCanvas from './SnowCanvas.vue';
 
-defineProps({ small: Boolean, trees: { type: Boolean, default: true } });
+// compact: shorter header on tablets and up (activity pages), see .album-hero--compact.
+defineProps({ small: Boolean, compact: Boolean, trees: { type: Boolean, default: true } });
 </script>
 
 <template>
-    <header :class="['night', small ? 'album-hero' : 'hero']">
+    <header :class="['night', small ? 'album-hero' : 'hero', { 'album-hero--compact': compact }]">
         <div class="stars"></div>
         <SnowCanvas />
         <slot name="corner" />

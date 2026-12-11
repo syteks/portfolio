@@ -59,17 +59,17 @@ const noteState = l => (l.locked ? `🔒 ${unlockText(l.unlocks_on)}`
         <p v-if="!opened" class="gift__hint">{{ hint }}</p>
 
         <div v-if="opened" class="gift__notes">
-            <button v-for="(l, i) in letters" :key="l.id" type="button" class="note"
+            <button v-for="(l, i) in letters" :key="l.id" type="button" class="gift-note"
                     :class="{ 'is-locked': l.locked, 'is-new': !l.locked && !l.opened_at }"
                     :style="{ '--i': i, '--tilt': [-3, 2, -1.5, 3, -2.5, 1.5][i % 6] + 'deg' }" @click="emit('open', l)">
-                <span class="note__seal">{{ l.locked ? '🔒' : l.opened_at ? '💌' : '♥' }}</span>
-                <span class="note__title">{{ l.title }}</span>
-                <span class="note__state">{{ noteState(l) }}</span>
+                <span class="gift-note__seal">{{ l.locked ? '🔒' : l.opened_at ? '💌' : '♥' }}</span>
+                <span class="gift-note__title">{{ l.title }}</span>
+                <span class="gift-note__state">{{ noteState(l) }}</span>
             </button>
-            <RouterLink class="note note--add no-underline" to="/admin/letters?new=1" :style="{ '--i': letters.length, '--tilt': '1deg' }">
-                <span class="note__seal">✎</span>
-                <span class="note__title">Write one for {{ state.other?.name ?? 'your person' }}</span>
-                <span class="note__state">it goes into the gift</span>
+            <RouterLink class="gift-note gift-note--add no-underline" to="/admin/letters?new=1" :style="{ '--i': letters.length, '--tilt': '1deg' }">
+                <span class="gift-note__seal">✎</span>
+                <span class="gift-note__title">Write one for {{ state.other?.name ?? 'your person' }}</span>
+                <span class="gift-note__state">it goes into the gift</span>
             </RouterLink>
         </div>
         <button v-if="opened" type="button" class="linkish mt-4" @click="wrapAgain">wrap it up again 🎀</button>
@@ -127,30 +127,36 @@ const noteState = l => (l.locked ? `🔒 ${unlockText(l.unlocks_on)}`
 .is-tap-2 .gift__bow { transform: scale(.65) rotate(14deg) translateY(4px); }
 
 .gift__notes {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem;
-    max-width: 52rem; margin-top: 1rem;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 1.9rem 1.25rem;
+    max-width: 52rem; margin-top: 1.5rem;
 }
-.note {
+.gift-note {
+    position: relative;
     display: grid; justify-items: center; gap: .35rem; width: 168px; padding: 1.1rem .9rem 1rem;
     border: 0; border-radius: 6px; color: var(--ink); text-align: center;
     background: linear-gradient(180deg, #fffdf8, #fbf1e6);
     box-shadow: 0 10px 22px rgba(59, 43, 43, .12);
     transform: rotate(var(--tilt));
 }
-.note:hover { transform: rotate(0) translateY(-4px); }
-.note__seal {
+@media (hover: hover) {
+    .gift-note:hover { transform: rotate(0) translateY(-4px); }
+    /* Keeps covering the spot it left, so the pointer doesn't flicker in and out of :hover. */
+    .gift-note:hover::after { content: ''; position: absolute; inset: -10px; }
+}
+.gift-note__seal {
     display: grid; place-items: center; width: 2.4rem; height: 2.4rem; margin-top: -2.1rem;
     border-radius: 50%; color: #fff; font-size: 1rem;
     background: radial-gradient(circle at 35% 30%, #e46a74, var(--berry) 45%, var(--berry-deep));
     box-shadow: 0 3px 0 #7f2430;
 }
-.note__title { font-family: var(--hand); font-size: 1.45rem; line-height: 1.05; }
-.note__state { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
-.note.is-new .note__state { color: var(--berry-deep); }
-.note.is-locked { background: linear-gradient(180deg, #f6f1ee, #ece4df); }
-.note.is-locked .note__seal { background: radial-gradient(circle at 35% 30%, #c9bfb7, #9c8f86 60%, #7d7069); box-shadow: 0 3px 0 #61564f; }
-.note--add { background: repeating-linear-gradient(135deg, #fdf8f4 0 10px, #faf1ea 10px 20px); box-shadow: none; outline: 2px dashed #ead8cd; outline-offset: -2px; }
-.note--add .note__seal { background: var(--blush); color: var(--berry-deep); box-shadow: none; font-size: 1.2rem; }
+.gift-note__title { font-family: var(--hand); font-size: 1.45rem; line-height: 1.05; }
+.gift-note__state { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.gift-note.is-new .gift-note__state { color: var(--berry-deep); }
+.gift-note.is-locked { background: linear-gradient(180deg, #f6f1ee, #ece4df); }
+.gift-note.is-locked .gift-note__seal { background: radial-gradient(circle at 35% 30%, #c9bfb7, #9c8f86 60%, #7d7069); box-shadow: 0 3px 0 #61564f; }
+.gift-note--add { background: repeating-linear-gradient(135deg, #fdf8f4 0 10px, #faf1ea 10px 20px); box-shadow: none; outline: 2px dashed #ead8cd; outline-offset: -2px; }
+.gift-note--add:focus-visible { outline: 2px solid #e05d6f; outline-offset: 3px; }
+.gift-note--add .gift-note__seal { background: var(--blush); color: var(--berry-deep); box-shadow: none; font-size: 1.2rem; }
 
 @media (prefers-reduced-motion: no-preference) {
     .gift__box:not(.is-shaking) { animation: gift-idle 3.2s ease-in-out infinite; }
@@ -158,8 +164,8 @@ const noteState = l => (l.locked ? `🔒 ${unlockText(l.unlocks_on)}`
     .gift__box.is-shaking { animation: gift-shake .45s cubic-bezier(.36, .07, .19, .97); }
     .gift.is-open .gift__lid { animation: gift-lid .7s cubic-bezier(.2, .8, .2, 1) forwards; }
     .gift.is-open .gift__glow { animation: gift-glow 1.2s ease-out forwards; }
-    .gift.is-open .note { animation: note-out .55s cubic-bezier(.2, .9, .25, 1.15) backwards; animation-delay: calc(.25s + var(--i) * 70ms); }
-    .note { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+    .gift.is-open .gift-note { animation: note-out .55s cubic-bezier(.2, .9, .25, 1.15) backwards; animation-delay: calc(.25s + var(--i) * 70ms); }
+    .gift-note { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
 }
 @media (prefers-reduced-motion: reduce) {
     .gift.is-open .gift__lid { transform: translate(40px, -60px) rotate(25deg); opacity: 0; }

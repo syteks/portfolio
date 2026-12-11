@@ -59,8 +59,8 @@ watch(() => state.version, load);
                         type="button" :class="['btn', tab === key ? '' : 'btn--ghost']" @click="tab = key">{{ label }}</button>
             </div>
 
-            <div v-if="tab === 'received'" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <p v-if="!data.received.length" class="empty sm:col-span-2 lg:col-span-3">No coupons yet… maybe drop a hint 😉</p>
+            <div v-if="tab === 'received'" class="tile-row">
+                <p v-if="!data.received.length" class="empty">No coupons yet… maybe drop a hint 😉</p>
                 <article v-for="c in data.received" :key="c.id" v-reveal class="card !p-0 overflow-hidden" :class="{ 'opacity-60': c.redeemed_at }">
                     <ScratchCard v-if="!c.scratched_at" class="m-4 min-h-44" @revealed="revealed(c)">
                         <div class="grid min-h-44 place-items-center text-6xl">{{ c.emoji }}</div>
@@ -75,8 +75,8 @@ watch(() => state.version, load);
                 </article>
             </div>
 
-            <div v-else-if="tab === 'given'" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <p v-if="!data.given.length" class="empty sm:col-span-2 lg:col-span-3">You haven't given any yet.</p>
+            <div v-else-if="tab === 'given'" class="tile-row gap-4">
+                <p v-if="!data.given.length" class="empty">You haven't given any yet.</p>
                 <article v-for="c in data.given" :key="c.id" class="card grid gap-1 text-center">
                     <span class="text-4xl">{{ c.emoji }}</span>
                     <h3 class="m-0 font-hand text-2xl text-berry-deep">{{ c.title }}</h3>

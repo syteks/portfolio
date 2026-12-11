@@ -99,8 +99,8 @@ async function openLetter(l) {
         <section id="now" class="section">
             <div v-reveal class="section__head"><h2 class="section__title">Right now<span class="section__es">aunque estemos lejos</span></h2></div>
             <Clocks v-reveal :me="state.me" :other="state.other" />
-            <div class="mt-6"><MoodCard v-reveal /></div>
-            <div class="duo">
+            <div class="now-grid">
+                <div v-reveal class="now-grid__wide"><MoodCard /></div>
                 <HeartCard v-reveal />
                 <CountdownCard v-reveal :since="settings.together_since" />
             </div>
@@ -108,13 +108,13 @@ async function openLetter(l) {
 
         <section id="juntos" class="section">
             <div v-reveal class="section__head"><h2 class="section__title">Juntos<span class="section__es">cosas para hacer juntos</span></h2></div>
-            <div class="grid gap-5 sm:grid-cols-2">
-                <RouterLink v-for="(a, i) in activities" :key="a.to" v-reveal :to="a.to" :style="{ '--d': i * 90 + 'ms' }"
-                            class="card relative flex items-start gap-4 text-inherit no-underline transition hover:-translate-y-1 hover:shadow-2xl">
-                    <span class="text-4xl leading-none">{{ a.emoji }}</span>
+            <div class="juntos-grid">
+                <RouterLink v-for="(a, i) in activities" :key="a.to" v-reveal :to="a.to"
+                            :class="['card lift-card juntos-card', { 'juntos-card--featured': i === 0 }]">
+                    <span class="juntos-card__emoji" aria-hidden="true">{{ a.emoji }}</span>
                     <span class="grid gap-1">
                         <span class="font-hand text-3xl leading-none text-berry-deep">{{ a.title }}</span>
-                        <span class="italic text-ink-soft">{{ a.text }}</span>
+                        <span class="juntos-card__text italic text-ink-soft">{{ a.text }}</span>
                     </span>
                     <span v-if="a.badge" class="badge absolute right-4 top-4">{{ a.badge }}</span>
                 </RouterLink>

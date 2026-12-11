@@ -1,6 +1,6 @@
 <script setup>
 import Icon from './Icon.vue';
-import { ref } from 'vue';
+import { reactive, ref } from 'vue';
 import { shrinkImage, upload } from '../api.js';
 import { burst, toast } from '../store.js';
 
@@ -14,7 +14,8 @@ const busy = ref(false);
 async function add(files) {
     const list = [...files].filter(f => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
     if (!list.length) return;
-    const items = list.map(file => ({ name: file.name, progress: 0, error: '', file }));
+    // Reactive, so progress written by the upload callback reaches the template.
+    const items = list.map(file => reactive({ name: file.name, progress: 0, error: '', file }));
     queue.value.push(...items);
     busy.value = true;
     let ok = 0;

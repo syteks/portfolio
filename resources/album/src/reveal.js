@@ -1,18 +1,26 @@
-// v-reveal: fade/drop elements in as they scroll into view (polaroids settle afterwards).
+// v-reveal: fade/drop elements in as they scroll into view.
+// Once settled the classes come off again: the element is back to its own styles (no GPU layer kept,
+// and hover transitions don't inherit the reveal's stagger delay).
+const settle = el => el.classList.remove('reveal', 'in');
+
 const io = new IntersectionObserver(entries => {
-    for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        const el = e.target;
-        el.classList.add('in');
+    const shown = entries.filter(e => e.isIntersecting).map(e => e.target);
+    // Read every delay before changing classes: one style recalculation for the whole batch.
+    const delays = shown.map(el => parseFloat(getComputedStyle(el).getPropertyValue('--d')) || 0);
+    shown.forEach((el, i) => {
         io.unobserve(el);
-        // Drop the GPU layer once settled; hundreds of promoted photos cost memory and scroll smoothness.
-        const done = ev => { if (ev.target === el && ev.propertyName === 'transform') { el.classList.add('is-done'); el.removeEventListener('transitionend', done); } };
+        el.classList.add('in');
+        let timer = 0;
+        const done = ev => {
+            if (ev && (ev.target !== el || ev.propertyName !== 'transform')) return;
+            clearTimeout(timer);
+            el.removeEventListener('transitionend', done);
+            settle(el);
+        };
         el.addEventListener('transitionend', done);
-        if (el.classList.contains('polaroid') || el.classList.contains('cover')) {
-            const delay = parseInt(getComputedStyle(el).getPropertyValue('--d')) || 0;
-            setTimeout(() => el.classList.add('is-settled'), 750 + delay);
-        }
-    }
+        // Fallback for when transitionend never comes (reduced motion, hidden tab, element removed mid-way).
+        timer = setTimeout(done, 1000 + delays[i]);
+    });
 }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
 
 export const vReveal = {

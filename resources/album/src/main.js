@@ -10,7 +10,12 @@ const admin = () => import('./pages/admin/AdminLayout.vue');
 
 const router = createRouter({
     history: createWebHistory(base + '/'),
-    scrollBehavior: (to, from, saved) => saved || (to.hash ? { el: to.hash, top: 12 } : { top: 0 }),
+    // A new page opens at its spot at once; the CSS smooth scrolling is only for jumps within a page.
+    scrollBehavior(to, from, saved) {
+        const behavior = to.path === from.path ? undefined : 'instant';
+        if (saved) return { ...saved, behavior };
+        return to.hash ? { el: to.hash, top: 12, behavior } : { top: 0, behavior };
+    },
     routes: [
         { path: '/', component: () => import('./pages/Home.vue') },
         { path: '/album/:key([1-9][0-9]{0,2}|c_[a-f0-9]{12})', component: () => import('./pages/Album.vue'), props: r => ({ albumKey: r.params.key }) },

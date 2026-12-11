@@ -94,7 +94,7 @@ async function remove() {
             </div>
         </div>
         <div class="grid gap-3">
-            <RouterLink v-for="y in years" :key="y.year" :to="`/admin/cards/${y.year}`" class="ui-card flex items-center justify-between gap-3 !p-4 text-inherit no-underline transition hover:-translate-y-0.5">
+            <RouterLink v-for="y in years" :key="y.year" :to="`/admin/cards/${y.year}`" class="ui-card lift-card flex items-center justify-between gap-3 !p-4 text-inherit no-underline">
                 <span class="flex items-center gap-3">
                     <span :class="['grid h-11 w-11 place-items-center rounded-full', y.card ? 'bg-[#e3f0ea] text-pine' : 'bg-blush text-berry-deep']"><Icon :name="y.card ? 'check' : 'tree'" /></span>
                     <span>

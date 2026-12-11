@@ -143,7 +143,7 @@ async function hug() {
     transition: background .6s ease, transform .2s cubic-bezier(.2, .8, .2, 1);
 }
 .mood__side--mine { cursor: pointer; }
-.mood__side--mine:hover { transform: translateY(-2px); }
+@media (hover: hover) { .mood__side--mine:hover { transform: translateY(-2px); } }
 .mood__side--mine:focus-visible { outline: 3px solid rgba(200, 66, 77, .35); outline-offset: 2px; }
 .mood__emoji { font-size: 3.2rem; line-height: 1; margin-bottom: .2rem; }
 .mood__emoji--empty { opacity: .55; }
@@ -179,7 +179,7 @@ async function hug() {
     box-shadow: inset 0 0 0 1px rgba(59, 43, 43, .06);
     transition: transform .15s cubic-bezier(.2, .8, .2, 1), box-shadow .15s;
 }
-.mood__pick:hover { transform: translateY(-2px); }
+@media (hover: hover) { .mood__pick:hover { transform: translateY(-2px); } }
 .mood__pick.is-chosen { color: var(--berry-deep); box-shadow: inset 0 0 0 2px rgba(200, 66, 77, .55); transform: scale(1.04); }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -123,7 +123,7 @@ watch(() => state.version, () => !editing.value && load());
     <JuntosHeader title="Nuestro calendario" es="todos nuestros momentos" />
 
     <main class="paper page-pad">
-        <section class="section !pt-10" style="max-width: 52rem">
+        <section class="section cal-page !pt-10">
             <div class="card cal !p-4 sm:!p-6">
                 <div class="cal__head">
                     <button type="button" class="cal__nav" aria-label="Previous month" @click="shift(-1)">‹</button>
@@ -149,36 +149,38 @@ watch(() => state.version, () => !editing.value && load());
                 </div>
             </div>
 
-            <div class="mt-6 grid gap-3">
-                <div class="flex items-baseline justify-between gap-3">
-                    <h3 class="m-0 font-hand text-3xl text-berry-deep">{{ selected === today ? 'Today' : fmtDate(selected, { weekday: 'long', day: 'numeric', month: 'long' }) }}</h3>
-                    <button type="button" class="linkish" @click="startNew">+ add on this day</button>
-                </div>
-                <p v-if="!dayEvents.length" class="m-0 text-ink-soft">Nothing yet. A good day for a call? 📞</p>
-                <article v-for="e in dayEvents" :key="e.id + e.date" class="event card !p-4" :class="{ 'is-important': e.important }">
-                    <span class="event__emoji">{{ emojiOf(e) }}</span>
-                    <div class="min-w-0 flex-1">
-                        <p class="m-0 font-medium">{{ e.important ? '⭐ ' : '' }}{{ e.title }}</p>
-                        <p class="m-0 text-sm text-ink-soft">
-                            <template v-if="timeOf(e)">{{ timeOf(e) }} your time · </template>
-                            <template v-if="e.end">{{ fmtDate(e.date, { day: 'numeric', month: 'short' }) }} – {{ fmtDate(e.end, { day: 'numeric', month: 'short' }) }} · </template>
-                            <template v-if="e.repeat !== 'none'">{{ REPEATS[e.repeat].toLowerCase() }} · </template>
-                            {{ e.auto ? 'automatic' : `added by ${nameOf(e.added_by)}` }}
-                        </p>
-                        <p v-if="e.note" class="m-0 mt-1 text-sm">{{ e.note }}</p>
+            <div class="cal-page__side">
+                <div class="mt-6 grid gap-3">
+                    <div class="flex items-baseline justify-between gap-3">
+                        <h3 class="m-0 font-hand text-3xl text-berry-deep">{{ selected === today ? 'Today' : fmtDate(selected, { weekday: 'long', day: 'numeric', month: 'long' }) }}</h3>
+                        <button type="button" class="linkish" @click="startNew">+ add on this day</button>
                     </div>
-                    <button v-if="e.can_edit" type="button" class="linkish" @click="startEdit(e)">edit</button>
-                </article>
-            </div>
+                    <p v-if="!dayEvents.length" class="m-0 text-ink-soft">Nothing yet. A good day for a call? 📞</p>
+                    <article v-for="e in dayEvents" :key="e.id + e.date" class="event card !p-4" :class="{ 'is-important': e.important }">
+                        <span class="event__emoji">{{ emojiOf(e) }}</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="m-0 font-medium">{{ e.important ? '⭐ ' : '' }}{{ e.title }}</p>
+                            <p class="m-0 text-sm text-ink-soft">
+                                <template v-if="timeOf(e)">{{ timeOf(e) }} your time · </template>
+                                <template v-if="e.end">{{ fmtDate(e.date, { day: 'numeric', month: 'short' }) }} – {{ fmtDate(e.end, { day: 'numeric', month: 'short' }) }} · </template>
+                                <template v-if="e.repeat !== 'none'">{{ REPEATS[e.repeat].toLowerCase() }} · </template>
+                                {{ e.auto ? 'automatic' : `added by ${nameOf(e.added_by)}` }}
+                            </p>
+                            <p v-if="e.note" class="m-0 mt-1 text-sm">{{ e.note }}</p>
+                        </div>
+                        <button v-if="e.can_edit" type="button" class="linkish" @click="startEdit(e)">edit</button>
+                    </article>
+                </div>
 
-            <div v-if="data.upcoming.length" class="mt-10 grid gap-2">
-                <h3 class="m-0 font-hand text-3xl text-berry-deep">Coming up</h3>
-                <button v-for="e in data.upcoming" :key="e.id + e.date" type="button" class="upcoming" :class="{ 'is-important': e.important }"
-                        @click="month = e.date.slice(0, 7); selected = e.date">
-                    <span class="text-2xl">{{ emojiOf(e) }}</span>
-                    <span class="min-w-0 flex-1 text-left">{{ e.title }}</span>
-                    <span class="text-sm text-ink-soft">{{ e.date === today ? 'today' : fmtDate(e.date, { weekday: 'short', day: 'numeric', month: 'short' }) }}</span>
-                </button>
+                <div v-if="data.upcoming.length" class="mt-10 grid gap-2">
+                    <h3 class="m-0 font-hand text-3xl text-berry-deep">Coming up</h3>
+                    <button v-for="e in data.upcoming" :key="e.id + e.date" type="button" class="upcoming" :class="{ 'is-important': e.important }"
+                            @click="month = e.date.slice(0, 7); selected = e.date">
+                        <span class="text-2xl">{{ emojiOf(e) }}</span>
+                        <span class="min-w-0 flex-1 text-left">{{ e.title }}</span>
+                        <span class="text-sm text-ink-soft">{{ e.date === today ? 'today' : fmtDate(e.date, { weekday: 'short', day: 'numeric', month: 'short' }) }}</span>
+                    </button>
+                </div>
             </div>
         </section>
     </main>
@@ -219,6 +221,13 @@ watch(() => state.version, () => !editing.value && load());
 </template>
 
 <style scoped>
+.cal-page { max-width: 52rem; }
+/* Laptops: the month on the left, the chosen day and what's coming up beside it. */
+@media (min-width: 1024px) {
+    .cal-page { max-width: 72rem; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2.5rem; align-items: start; }
+    .cal-page__side > :first-child { margin-top: 0; }
+}
+@media (min-width: 1024px) and (min-height: 760px) { .cal { position: sticky; top: 1.5rem; } }
 .cal__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
 .cal__title { margin: 0; font-family: var(--hand); font-size: 2.2rem; color: var(--berry-deep); text-transform: capitalize; }
 .cal__nav { width: 2.6rem; height: 2.6rem; border: 0; border-radius: 999px; background: #fbf1ea; font-size: 1.6rem; line-height: 1; color: var(--berry-deep); }
